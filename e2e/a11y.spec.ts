@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { lowContrastTexts, tooSmall } from './contrast'
 import { de } from '../src/ui/games/frechet/i18n.de'
 import { woodsDe } from '../src/ui/games/frechet/woods/i18n.de'
-import { chooseTier, freshDevice, startGame } from './helpers'
+import { chooseTier, freshDevice, seedLeaderboards, startGame } from './helpers'
 import { drag, type Pt } from './roads-helpers'
 
 freshDevice()
@@ -61,6 +61,49 @@ test('start map, credits and the demo dialogs', async ({ page }) => {
   await page.getByRole('button', { name: 'Ergebnis' }).click()
   await expect(page.getByRole('dialog', { name: 'Geschafft!' })).toBeVisible()
   await expectAccessible(page, 'result screen with the leaderboard')
+})
+
+test('leaderboards: the overview, the second screen, the list while playing, a removal', async ({
+  page,
+  phone,
+}) => {
+  await page.goto('./?table=1')
+  const entries = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      name: ['owl', 'fox', 'bear', 'wolf'][i % 4]!,
+      number: i + 1,
+      score: 30 + i,
+    }))
+  await seedLeaderboards(page, {
+    'art-gallery/agLevel3_2': entries(12).map((e) => ({ ...e, score: 2000 + e.score })),
+    'frechet/pond': entries(4).map((e) => ({ ...e, score: 150 + e.score })),
+    'roads/mst/ktLevel1': entries(3),
+  })
+  await expect(page.getByTestId('table-label')).toBeVisible()
+  await expectAccessible(page, 'start map with a table label')
+
+  await page.goto('./#/bestenliste')
+  await expect(page.getByTestId('overview').getByRole('article')).toHaveCount(3)
+  await expectAccessible(page, 'Bestenliste des Tages')
+  await page.getByTestId('overview').locator('li').first().focus()
+  await page.keyboard.press('Shift+Delete')
+  await expect(page.getByRole('alertdialog')).toBeVisible()
+  await expectAccessible(page, 'removing an entry')
+  await page.getByRole('button', { name: 'Abbrechen' }).click()
+
+  await startGame(page, 'art-gallery')
+  if (phone) {
+    await expectAccessible(page, 'the list while playing, collapsed')
+    await page.getByTestId('play-scores').getByRole('button', { name: 'Bestenliste' }).click()
+    await expect(page.getByRole('dialog', { name: /^Bestenliste heute/ })).toBeVisible()
+  }
+  await expect(page.getByTestId('score-list')).toBeVisible()
+  await expectAccessible(page, 'the list while playing')
+
+  if (phone) return
+  await page.goto('./?scoreboard')
+  await expect(page.getByTestId('scoreboard').getByRole('article')).toHaveCount(3)
+  await expectAccessible(page, 'the second screen')
 })
 
 test('attract screen and staff menu', async ({ page, phone }) => {

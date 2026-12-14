@@ -47,7 +47,11 @@ Design decisions go to the decision log in `docs/design-notes.md`.
   to 0.5 % longer counts in "Von Ort zu Ort" and "Zwei Sorten", "Kreuzungen" is solved by the optimum's
   shape with every angle within 5° of 120° (then the junctions settle; no 1 % rule any more), and a road
   from a junction is said and drawn while it is being built; in "Rasenmähen" the mower may hang over the
-  edge (said and shown in the how-to). Open are the items that need
+  edge (said and shown in the how-to). Kiosk leaderboards as in tsp-boards' event mode (Kevin, 2026-12-14,
+  branch `claude/zen-euler-2febve`): automatic names ("Kluge Eule 7", "Anderer Name"), every finished game
+  on today's list, the list beside the board while playing, "Bestenliste des Tages" (`#/bestenliste`;
+  `?scoreboard` for a second screen; a slide on the attract screen), "Nächste Person", `?table=1`
+  ("Tisch 1"), removing an entry by holding a row or Shift+Delete; a game's `boards.ts` names its lists. Open are the items that need
   the booth laptops (playtest, the 200 ms "Schwer" move, the key test, the checklist). **`docs/roadmap.md` is the source of truth for open work**, in its order. How the shell and
   the shared code fit together and how a game plugs in: `docs/architecture.md`.
 - Repository `ls11ae/ruler-of-the-plane` (public, MIT). Default branch `main`. The app lives at the

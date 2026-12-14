@@ -377,6 +377,39 @@ laptops, Kevin or the tag.
 
 Acceptance: the release runs offline on every booth laptop and the spare one from a cold start.
 
+## Kiosk leaderboards (Kevin, 2026-12-14)
+
+The kiosk mode gets the leaderboard experience of tsp-boards' event mode (`#kiosk`), keeping the attract
+screen with its demos, the 90 s timeout, the staff menu with PIN and the key test (all agreed by Kevin
+2026-12-14; see the decision log, "Kiosk leaderboards"). Branch `claude/zen-euler-2febve`.
+
+- Names assigned automatically: one of the 32 nicknames plus a number 1–99 ("Kluge Eule 7"), avoiding
+  today's names on the device; "Anderer Name" at any time; a new name for every visitor in kiosk mode
+  (attract screen, "Nächste Person", start-up); the name picker, the lucky number and "Ohne Eintrag
+  weiter" are gone. — done 2026-12-14.
+- Everyone on the list: every finished game recorded automatically under today's conditions; one entry
+  per name, list and day (a better result replaces it); up to 300 kept per list, the best ten shown, the
+  visitor's row highlighted and, below the ten, its place. `rotp-booth` version 2 (migrated from 1). —
+  done 2026-12-14.
+- The list while playing: a column at the right of every game (1280 × 800 and 1366 × 768 without
+  scrolling), on phones a bar with a button below the board; live, also from another window. A board
+  title per game (`boards.ts`, found by the registry). — done 2026-12-14.
+- "Bestenliste des Tages" (`#/bestenliste`): every list of today by game, top five, most recently active
+  first, with "Mensch gegen Maschine (heute)"; reachable from the start map; `?scoreboard` for a second
+  monitor (no timeout, attract screen or navigation; pages turn every 18 s); an attract slide of 15 s
+  after the demos. — done 2026-12-14.
+- "Nächste Person" (kiosk mode) on the start map and in every game's header. — done 2026-12-14.
+- Table label `?table=1` ("Tisch 1"), stored, also in the staff menu; on the start map, in the list
+  headings and on the overview. — done 2026-12-14.
+- Removing an entry: hold a row 1.5 s or Shift+Delete, then "Entfernen" or "Abbrechen", in every list
+  view. — done 2026-12-14.
+- Booth: the second screen (a staff-menu button opens it in a window of the same profile) and `?table`
+  in the cheat sheet, the checklist, `LIESMICH.txt` and `booth/README.md`. — done 2026-12-14. Open: on
+  the booth laptops, how that window opens in Chrome's kiosk mode; if it can be placed on the second
+  monitor reliably, an option for `Start-Stand.cmd`.
+- A new set (e.g. "Umwege" in "Straßenbau") needs only a board key and a board title in its game's
+  `boards.ts` to be recorded and shown everywhere.
+
 ## Phase 8: after the open house (backlog)
 
 - "Straßenbau": t-spanner as "Umwege" (tap two villages to see the route and its detour factor). (The
