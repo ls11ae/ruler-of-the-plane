@@ -1506,3 +1506,11 @@ menu and the key test. The code is a re-implementation (no files copied).
   des Tages · Wer war heute am besten?" in the band; pages turn after 7.5 s). Alternatives: a scrolling
   list on the second screen (unreadable from a distance while it moves); the overview on the attract
   screen instead of one demo (the demos are the draw).
+- **2026-12-14 (agreed by Kevin 2026-12-14) "Nächste Person"** (kiosk mode only). A button on the start
+  map (the first of the controls; the full-screen button is not shown in kiosk mode) and a small dashed
+  button beside "‹ Karte" in every game's header end the visit: the start map in German and the attract
+  screen's per-visitor reset (tiers, game progress, a new name), without the attract screen
+  (`endVisit` in `src/ui/shell/visit.ts`, which the 90 s timeout uses too, then with the attract screen).
+  Language back to German as after the timeout: the next visitor starts where every visitor starts. In
+  the header it fits beside the titles at 1280 × 800 and 1366 × 768, except in "Gassi gehen" at 1280,
+  whose long subtitle moves the status to a line of its own (the board stays fully playable, 37 px lower).

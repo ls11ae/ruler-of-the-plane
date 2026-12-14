@@ -15,6 +15,7 @@ import { StartMap } from './shell/StartMap'
 import './shell/tiers'
 import { TspFrame } from './shell/TspFrame'
 import { useUi } from './shell/ui'
+import { endVisit } from './shell/visit'
 import { canReloadNow, useUpdate } from './shell/update'
 import './styles/global.css'
 
@@ -37,16 +38,7 @@ function useStaffShortcut() {
 function useKiosk(enabled: boolean) {
   const kiosk = useSettings((s) => s.kiosk) && enabled
   const attract = useUi((s) => s.attract)
-  useIdle(
-    KIOSK_IDLE_MS,
-    () => {
-      navigate({ name: 'start' })
-      useSettings.getState().setLanguage('de')
-      useUi.getState().closeStaff()
-      useUi.getState().showAttract()
-    },
-    kiosk && !attract,
-  )
+  useIdle(KIOSK_IDLE_MS, () => endVisit({ attract: true }), kiosk && !attract)
 }
 
 /** A new version waits: switch to it as soon as a reload loses nothing (start map, attract screen). */

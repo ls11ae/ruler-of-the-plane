@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import { hrefFor } from '../shell/router'
-import { LinkButton } from './Button'
+import { useSettings } from '../shell/settings'
+import { endVisit } from '../shell/visit'
+import { Button, LinkButton } from './Button'
 import styles from './GameHeader.module.css'
 
 interface GameHeaderProps {
@@ -39,12 +41,14 @@ function oneLineWidth(header: HTMLElement): number {
 }
 
 /**
- * Top bar of every game screen: "‹ Karte", title, live status and buttons (see the mockup). When the
+ * Top bar of every game screen: "‹ Karte" (in kiosk mode with "Nächste Person"), title, live status and
+ * buttons (see the mockup). When the
  * parts do not fit in one line (narrow windows, long statuses), the status moves to a line of its own
  * and the buttons wrap, instead of drawing over each other.
  */
 export function GameHeader({ title, subtitle, status, actions }: GameHeaderProps) {
   const t = useT()
+  const kiosk = useSettings((s) => s.kiosk)
   const header = useRef<HTMLElement>(null)
   const [wrapped, setWrapped] = useState(false)
 
@@ -81,6 +85,17 @@ export function GameHeader({ title, subtitle, status, actions }: GameHeaderProps
       >
         {t.game.back}
       </LinkButton>
+      {kiosk && (
+        <Button
+          small
+          variant="dashed"
+          className={styles.back}
+          data-part="next"
+          onClick={() => endVisit({ attract: false })}
+        >
+          {t.visit.next}
+        </Button>
+      )}
       <div className={styles.titles} data-part="titles">
         <h1 className={styles.title}>{title}</h1>
         {subtitle && <span className={styles.subtitle}>{subtitle}</span>}

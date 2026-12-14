@@ -138,6 +138,8 @@ export const de = {
     record: 'Rekord!',
     stars: (n: number) => (n === 1 ? '1 Stern von 3' : `${n} Sterne von 3`),
   },
+  /** Kiosk mode: the visit ends, the next visitor starts afresh (tiers, progress, name). */
+  visit: { next: 'Nächste Person' },
   overview: {
     title: 'Bestenliste des Tages',
     /** The place on the start map. */

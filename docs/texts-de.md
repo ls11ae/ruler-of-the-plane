@@ -155,6 +155,10 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
   - n = 3: 3 Sterne von 3
   - n = 1: 1 Stern von 3
 
+### visit
+
+- `visit.next`: Nächste Person
+
 ### overview
 
 - `overview.title`: Bestenliste des Tages

@@ -136,6 +136,8 @@ export const en: ShellTexts = {
     record: 'Record!',
     stars: (n: number) => (n === 1 ? '1 star of 3' : `${n} stars of 3`),
   },
+  /** Kiosk mode: the visit ends, the next visitor starts afresh (tiers, progress, name). */
+  visit: { next: 'Next person' },
   overview: {
     title: "Today's leaderboards",
     /** The place on the start map. */

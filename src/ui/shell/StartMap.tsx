@@ -12,6 +12,7 @@ import { hrefFor } from './router'
 import { useSettings } from './settings'
 import styles from './StartMap.module.css'
 import { useUi } from './ui'
+import { endVisit } from './visit'
 import { useFullscreen } from './useFullscreen'
 import { useLayout } from './useLayout'
 
@@ -157,6 +158,7 @@ export function StartMap() {
           {t.start.subtitle}
         </p>
         <div className={`${styles.anchored} ${styles.controls}`} style={at(layout, layout.controls)}>
+          {kiosk && <Button onClick={() => endVisit({ attract: false })}>{t.visit.next}</Button>}
           <Button
             className={styles.languages}
             aria-label={`DE·EN – ${t.language.switch}`}
