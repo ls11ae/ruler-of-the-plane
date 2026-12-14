@@ -34,7 +34,7 @@ export const useStop = create<StopState>()(
   ),
 )
 
-// The kiosk timeout hands the booth to the next visitor: back to the park.
+// The next visitor gets the booth (kiosk start and timeout, "Nächste Person"): back to the park.
 useUi.subscribe((s, prev) => {
-  if (s.attract && !prev.attract) useStop.getState().reset()
+  if (s.visitor !== prev.visitor) useStop.getState().reset()
 })

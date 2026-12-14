@@ -49,7 +49,7 @@ export const useProgress = create<RoadsProgress>()(
   ),
 )
 
-// The kiosk timeout hands the booth to the next visitor: start again from the first map.
+// The next visitor gets the booth (kiosk start and timeout, "Nächste Person"): start again from the first map.
 useUi.subscribe((s, prev) => {
-  if (s.attract && !prev.attract) useProgress.getState().reset()
+  if (s.visitor !== prev.visitor) useProgress.getState().reset()
 })

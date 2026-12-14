@@ -1427,3 +1427,40 @@ Kevin played "Straßenbau" and "Rasenmähen" again and decided the following on 
   lead to a solved network from every start; the smoke test plays all of it. Alternatives: a length rule
   with the angle check only for settling (the 1 % look-alike Kevin rejected); comparing shapes by the
   hints' distance matching (a player's junction far off its spot would count as another shape).
+
+### Kiosk leaderboards (2026-12-14)
+
+Kevin decided on 2026-12-14 that the kiosk mode gets the leaderboard experience of tsp-boards' event mode
+(`#kiosk`), which worked well at its booth, while keeping the attract screen, the 90 s timeout, the staff
+menu and the key test. The code is a re-implementation (no files copied).
+
+- **2026-12-14 (agreed by Kevin 2026-12-14) Names are assigned automatically.** Every visitor plays as one
+  of the 32 nicknames plus a number 1–99 ("Kluge Eule 7", stored as nickname id and number, so it shows in
+  the current language). The name is drawn avoiding the names already on today's lists of this device (50
+  random draws, then any; `drawName`, `todaysNames` in `src/core/leaderboard.ts`). "Anderer Name" draws a
+  new one at any time; entries already made keep their name. In kiosk mode every visitor gets a new name:
+  the per-visitor reset now hangs on a visitor counter (`useUi.visitor`, raised when the attract screen
+  shows: at kiosk start-up, after the 90 s timeout, and by "Nächste Person"), which the tiers, the games'
+  progress and the name all follow. Outside kiosk mode the device keeps its name until "Anderer Name". The
+  name picker, "Wieder als …", the lucky-number stepper and "Ohne Eintrag weiter" are gone (replaces
+  2026-10-16 "Leaderboard names: remembered, all reachable, optional lucky number"). Alternatives: animal
+  names as in tsp-boards (this app has its own 32 nicknames); a name typed by the visitor (moderation).
+- **2026-12-14 (agreed by Kevin 2026-12-14) Everyone is on the list.** A finished game is recorded as soon
+  as the result shows, under the current name, without a dialog, on the conditions of before (solved
+  dungeon; finished game against the computer, also lost or drawn; finished walk; finished lawn; solved
+  fixed map; no lists for two players, the sandbox, "Schätz die Leine" and random villages). One entry per
+  name, list and day: a strictly better result replaces it, an equal or worse one is not stored and the
+  result says "Heute warst du schon besser: Der Eintrag von Kluge Eule 7 bleibt." (an equal one, also the
+  same result shown again, reads "Eingetragen als …"). All of today's entries are kept, at most 300 per
+  list (the worst dropped); earlier days are dropped on the next write. The result shows the best ten with
+  the visitor's row highlighted and, outside the ten, "…" and their place below ("14. Kluge Eule 7").
+  Ranking and ties as before (local day; equal scores: the earlier entry first). The recording is in the
+  shared result panel, so a game only names its board key and score (a later set such as "Umwege" needs
+  nothing else, plus a board title for the overview).
+- **2026-12-14 (agreed by Kevin 2026-12-14) Two windows of one browser profile stay consistent.** The game
+  window and the overview window share `rotp-booth` in local storage. Every write (record, remove, new
+  name, the staff menu's resets) first reads the stored state again (zustand's synchronous
+  `persist.rehydrate()`) and changes that, never a copy from memory, so a removal in the other window
+  cannot come back (tsp-boards writes its copy from memory and has this bug); a `storage` event from the
+  other window rehydrates too. `rotp-booth` version 2 migrates version 1, keeping today's entries and the
+  name. Alternatives: BroadcastChannel (local storage already carries the data and its event).

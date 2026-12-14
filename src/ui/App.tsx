@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { InkDefs } from './components/InkDefs'
 import { AttractScreen } from './shell/AttractScreen'
+import { useBooth } from './shell/booth'
 import { Credits } from './shell/Credits'
 import { DemoPage } from './shell/DemoPage'
 import { GameRoute } from './shell/GameRoute'
@@ -57,6 +58,13 @@ function useUpdateWhenIdle(safe: boolean) {
   }, [install, safe])
 }
 
+/** The player's name: drawn at the start if the device has none (kiosk mode draws one per visitor). */
+function usePlayerName() {
+  useEffect(() => {
+    useBooth.getState().ensureName()
+  }, [])
+}
+
 export function App() {
   const route = useRoute()
   const language = useSettings((s) => s.language)
@@ -64,6 +72,7 @@ export function App() {
   const attract = useUi((s) => s.attract)
   useStaffShortcut()
   useKiosk()
+  usePlayerName()
   useUpdateWhenIdle(canReloadNow({ onStartMap: route.name === 'start', attract, staffOpen }))
 
   useEffect(() => {

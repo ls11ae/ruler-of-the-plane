@@ -159,20 +159,12 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 
 - `leaderboard.title`: Bestenliste heute
 - `leaderboard.empty`: Heute noch kein Eintrag. Sei die oder der Erste!
-- `leaderboard.pickName`: Trag dich ein: Wähle einen Namen
-- `leaderboard.otherNames`: Andere Namen
-- `leaderboard.page(page, pages)`:
-  - page = 1, pages = 3: 1/3
-- `leaderboard.again(name)`:
-  - name = „Kluge Eule“: Wieder als Kluge Eule
-- `leaderboard.lucky`: Glückszahl
-- `leaderboard.luckyNone`: keine
-- `leaderboard.luckyLess`: Glückszahl kleiner
-- `leaderboard.luckyMore`: Glückszahl größer
-- `leaderboard.skip`: Ohne Eintrag weiter
-- `leaderboard.rank(n)`:
-  - n = 6: Platz 6
-- `leaderboard.you`: du
+- `leaderboard.playingAs`: Du spielst als
+- `leaderboard.otherName`: Anderer Name
+- `leaderboard.recorded(name)`:
+  - name = „Kluge Eule“: Eingetragen als Kluge Eule.
+- `leaderboard.kept(name)`:
+  - name = „Kluge Eule“: Heute warst du schon besser: Der Eintrag von Kluge Eule bleibt.
 
 ### versus
 

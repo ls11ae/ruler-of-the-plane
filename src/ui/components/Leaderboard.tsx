@@ -1,156 +1,120 @@
-import { useId, useMemo, useState } from 'react'
-import { parseLucky, rankFor, stepLucky } from '../../core/leaderboard'
-import { mulberry32, shuffled } from '../../core/random'
+import { useEffect, useRef, useState } from 'react'
+import {
+  BOARD_SIZE,
+  placeOf,
+  sameEntry,
+  sameName,
+  type BoardSpec,
+  type LeaderboardEntry,
+} from '../../core/leaderboard'
 import { useT } from '../i18n'
-import { de, type NicknameId } from '../i18n/de'
-import { today, useBoard, useBooth, type Signature } from '../shell/booth'
+import { useBooth, useTodaysEntries } from '../shell/booth'
 import { Button } from './Button'
 import styles from './Leaderboard.module.css'
 import type { LeaderboardSubmission } from './ResultScreen'
+import { useNameLabel } from './useNameLabel'
 
-const NAMES_SHOWN = 6
-const NICKNAMES = Object.keys(de.nicknames) as NicknameId[]
-
-const isNickname = (name: string): name is NicknameId => name in de.nicknames
-
-/** "+" and "−" drawn in SVG (not every glyph is in Patrick Hand). */
-function Sign({ plus }: { plus: boolean }) {
+/** "Du spielst als Kluge Eule 7 · Anderer Name": the current name, and a new one at any time. */
+export function PlayerNameLine() {
+  const t = useT()
+  const label = useNameLabel()
+  const me = useBooth((s) => s.me)
+  const newName = useBooth((s) => s.newName)
+  const ensureName = useBooth((s) => s.ensureName)
+  useEffect(() => {
+    if (!me) ensureName()
+  }, [me, ensureName])
   return (
-    <svg viewBox="0 0 20 20" width={14} height={14} aria-hidden="true">
-      <path
-        d={plus ? 'M10 3v14M3 10h14' : 'M3 10h14'}
-        stroke="currentColor"
-        strokeWidth={2.8}
-        strokeLinecap="round"
-      />
-    </svg>
+    <div className={styles.nameLine} data-testid="player-name">
+      <span>
+        {t.leaderboard.playingAs} <strong>{me ? label(me) : '…'}</strong>
+      </span>
+      <Button small variant="dashed" onClick={() => newName()}>
+        {t.leaderboard.otherName}
+      </Button>
+    </div>
   )
 }
 
 /**
- * Today's board for a submission, with a nickname picker if the score makes the board: the name
- * chosen last on this device first, then pages through all nicknames (in a shuffled order, so the
- * booth does not always offer the same ones first), and an optional lucky number 1–99.
+ * Today's list (the best ten), the current name's row highlighted and, outside the ten, its place below
+ * ("… 14. Kluge Eule 7").
+ */
+export function ScoreList({
+  board,
+  spec,
+  format,
+  limit = BOARD_SIZE,
+  mine,
+}: {
+  board: string
+  spec: BoardSpec
+  format: (score: number) => string
+  limit?: number
+  /** The entry to highlight; by default the current name's entry. */
+  mine?: LeaderboardEntry | null
+}) {
+  const t = useT()
+  const label = useNameLabel()
+  const entries = useTodaysEntries(board, spec)
+  const me = useBooth((s) => s.me)
+  const own = mine !== undefined ? mine : me ? (entries.find((e) => sameName(e, me)) ?? null) : null
+  const isOwn = (e: LeaderboardEntry) => own !== null && sameEntry(e, own)
+  const shown = entries.slice(0, limit)
+  const ownPlace = own && !shown.some(isOwn) ? placeOf(entries, spec, own) : null
+  if (entries.length === 0) return <p className={styles.empty}>{t.leaderboard.empty}</p>
+  const row = (e: LeaderboardEntry, place: number) => (
+    <li key={`${e.at}-${e.name}-${e.number ?? ''}`} className={isOwn(e) ? styles.mine : undefined}>
+      <span className={styles.rank}>{place}.</span>
+      <span className={styles.name}>{label(e)}</span>
+      <span className={styles.score}>{format(e.score)}</span>
+    </li>
+  )
+  return (
+    <ol className={styles.list} data-testid="score-list">
+      {shown.map((e, i) => row(e, i + 1))}
+      {own && ownPlace !== null && (
+        <>
+          <li className={styles.gap} aria-hidden="true">
+            …
+          </li>
+          {row(own, ownPlace)}
+        </>
+      )}
+    </ol>
+  )
+}
+
+/**
+ * The result screen's list: the finished game is recorded under the current name as soon as the result
+ * shows (no name to pick, Kevin 2026-12-14), and today's list shows it highlighted.
  */
 export function LeaderboardPanel({ submission }: { submission: LeaderboardSubmission }) {
   const t = useT()
-  const luckyId = useId()
+  const label = useNameLabel()
   const { board, spec, score, format } = submission
-  const entries = useBoard(board, spec)
-  const addScore = useBooth((s) => s.addScore)
-  const remembered = useBooth((s) => s.me)
-  const [me] = useState(() => (remembered && isNickname(remembered.name) ? remembered : undefined))
-  const [state, setState] = useState<{ phase: 'pick' } | { phase: 'done'; at: number | null }>({
-    phase: 'pick',
-  })
-  const [lucky, setLucky] = useState<number | undefined>(me?.number)
-  const [luckyText, setLuckyText] = useState(me?.number === undefined ? '' : String(me.number))
-  const [page, setPage] = useState(0)
-  const [seed] = useState(() => Date.now())
-  const others = useMemo(
-    () => shuffled(NICKNAMES, mulberry32(seed)).filter((id) => id !== me?.name),
-    [seed, me],
-  )
-  const pages = Math.ceil(others.length / NAMES_SHOWN)
-  const choices = others.slice(page * NAMES_SHOWN, (page + 1) * NAMES_SHOWN)
-  const qualifies = state.phase === 'pick' && rankFor(entries, spec, score, today()) !== null
-  const label = (id: string, number?: number) =>
-    `${isNickname(id) ? t.nicknames[id] : id}${number === undefined ? '' : ` ${number}`}`
-
-  const pick = (name: NicknameId) => {
-    const signature: Signature = lucky === undefined ? { name } : { name, number: lucky }
-    const { rank, at } = addScore(board, spec, signature, score)
-    setState({ phase: 'done', at: rank === null ? null : at })
-  }
-  const setNumber = (n: number | undefined) => {
-    setLucky(n)
-    setLuckyText(n === undefined ? '' : String(n))
-  }
-
+  const record = useBooth((s) => s.record)
+  const [result, setResult] = useState<ReturnType<typeof record> | null>(null)
+  // Once per result (React's strict mode runs effects twice in development).
+  const recorded = useRef(false)
+  useEffect(() => {
+    if (recorded.current) return
+    recorded.current = true
+    setResult(record(board, spec, score))
+  }, [record, board, spec, score])
+  const mine = result?.mine ?? null
   return (
     <section className={styles.panel}>
       <h3>{t.leaderboard.title}</h3>
-      {qualifies && (
-        <>
-          <div className={styles.pickRow}>
-            <span>{t.leaderboard.pickName}</span>
-            <span className={styles.lucky}>
-              <label htmlFor={luckyId}>{t.leaderboard.lucky}</label>
-              <Button
-                small
-                onClick={() => setNumber(stepLucky(lucky, -1))}
-                aria-label={t.leaderboard.luckyLess}
-              >
-                <Sign plus={false} />
-              </Button>
-              <input
-                id={luckyId}
-                className={styles.luckyInput}
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={2}
-                autoComplete="off"
-                placeholder={t.leaderboard.luckyNone}
-                value={luckyText}
-                onChange={(e) => {
-                  const digits = e.target.value.replace(/\D/g, '').slice(0, 2)
-                  setLuckyText(digits)
-                  setLucky(parseLucky(digits))
-                }}
-                onBlur={() => setNumber(lucky)}
-              />
-              <Button
-                small
-                onClick={() => setNumber(stepLucky(lucky, 1))}
-                aria-label={t.leaderboard.luckyMore}
-              >
-                <Sign plus />
-              </Button>
-            </span>
-          </div>
-          <div className={styles.names}>
-            {me && isNickname(me.name) && (
-              <Button
-                small
-                variant="accent"
-                data-testid="nickname"
-                onClick={() => pick(me.name as NicknameId)}
-                aria-label={t.leaderboard.again(label(me.name, lucky))}
-              >
-                {label(me.name, lucky)}
-              </Button>
-            )}
-            {choices.map((id) => (
-              <Button key={id} small data-testid="nickname" onClick={() => pick(id)}>
-                {label(id, lucky)}
-              </Button>
-            ))}
-            <Button small variant="dashed" onClick={() => setPage((p) => (p + 1) % pages)}>
-              {t.leaderboard.otherNames}
-              <span className={styles.page}>{t.leaderboard.page(page + 1, pages)}</span>
-            </Button>
-            <Button small variant="dashed" onClick={() => setState({ phase: 'done', at: null })}>
-              {t.leaderboard.skip}
-            </Button>
-          </div>
-        </>
+      {result && mine && (
+        <p className={styles.note} data-testid="recorded">
+          {/* An equal score (also the same result shown again) is the entry itself. */}
+          {result.stored || mine.score === score
+            ? t.leaderboard.recorded(label(mine))
+            : t.leaderboard.kept(label(mine))}
+        </p>
       )}
-      {entries.length === 0 ? (
-        <span className={styles.empty}>{t.leaderboard.empty}</span>
-      ) : (
-        <ol className={styles.list}>
-          {entries.map((e, i) => (
-            <li
-              key={`${e.at}-${e.name}`}
-              className={state.phase === 'done' && e.at === state.at ? styles.mine : undefined}
-            >
-              <span className={styles.rank}>{i + 1}.</span>
-              <span className={styles.name}>{label(e.name, e.number)}</span>
-              <span>{format(e.score)}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      {result && <ScoreList board={board} spec={spec} format={format} mine={mine} />}
     </section>
   )
 }

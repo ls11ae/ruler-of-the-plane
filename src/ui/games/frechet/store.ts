@@ -47,7 +47,7 @@ export const useProgress = create<FrechetProgress>()(
   ),
 )
 
-// The kiosk timeout hands the booth to the next visitor: start again from the first walk.
+// The next visitor gets the booth (kiosk start and timeout, "Nächste Person"): start again from the first walk.
 useUi.subscribe((s, prev) => {
-  if (s.attract && !prev.attract) useProgress.getState().reset()
+  if (s.visitor !== prev.visitor) useProgress.getState().reset()
 })

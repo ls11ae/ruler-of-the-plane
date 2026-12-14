@@ -93,27 +93,38 @@ test('demo page: board, tokens, how-to, result and leaderboard', async ({ page }
   await page.getByRole('button', { name: 'Ergebnis' }).click()
   const result = page.getByRole('dialog', { name: 'Geschafft!' })
   await expect(result.getByText('Was steckt dahinter?')).toBeVisible()
-  await result.getByText('Trag dich ein').waitFor()
-  // A nickname with a lucky number; the next time it is offered first.
-  await result.getByLabel('Glückszahl', { exact: true }).fill('7')
-  const name = result.getByTestId('nickname').first()
-  const signature = (await name.textContent())!
-  expect(signature).toMatch(/ 7$/)
-  await name.click()
+  // Recorded under the device's name without a dialog, and highlighted in today's list.
+  const recorded = result.getByTestId('recorded')
+  await expect(recorded).toHaveText(/^Eingetragen als .+ \d+\.$/)
+  const signature = (await recorded.textContent())!.replace(/^Eingetragen als /, '').replace(/\.$/, '')
   await expect(result.locator('ol li')).toHaveCount(1)
-  await expect(result.locator('ol li')).toContainText(signature)
+  await expect(result.locator('ol li')).toContainText(`${signature}2 Marken`)
   await shot(page, testInfo, 'demo-result')
+  // A worse result keeps the earlier entry.
   await result.getByRole('button', { name: 'Nochmal' }).click()
+  for (const [x, y] of [
+    [0, -2.5],
+    [-3.2, 2.5],
+    [3.2, 2.5],
+  ] as const) {
+    const p = await toScreen(x, y)
+    await page.mouse.click(p.x, p.y)
+  }
+  await expect(page.getByText('Marken: 3')).toBeVisible()
   await page.getByRole('button', { name: 'Ergebnis' }).click()
-  await expect(result.getByTestId('nickname').first()).toHaveAccessibleName(`Wieder als ${signature}`)
+  await expect(recorded).toHaveText(`Heute warst du schon besser: Der Eintrag von ${signature} bleibt.`)
+  await expect(result.locator('ol li')).toHaveCount(1)
 })
 
 test('staff menu: open with Ctrl+Shift+S, key test, switch a game off', async ({ page, phone }, testInfo) => {
   test.skip(phone, 'keyboard test on the laptop only')
   await page.goto('./')
-  await page.keyboard.press('Control+Shift+KeyS')
   const menu = page.getByRole('dialog', { name: 'Personalmenü' })
-  await expect(menu).toBeVisible()
+  // The shortcut listener starts with the app; under load the first press can come before it.
+  await expect(async () => {
+    await page.keyboard.press('Control+Shift+KeyS')
+    await expect(menu).toBeVisible({ timeout: 1000 })
+  }).toPass()
   await shot(page, testInfo, 'staff')
 
   await menu.getByRole('button', { name: 'Tastentest' }).click()
