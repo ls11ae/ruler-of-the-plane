@@ -24,7 +24,13 @@ export interface MapLayout {
   compass: { at: Pt; size: number }
   title: Pt
   subtitle: Pt
+  /** The controls' right end (they grow to the left: in kiosk mode "Nächste Person" joins them). */
   controls: Pt
+  /**
+   * The card to today's leaderboards (landscape, below the compass); null: a button among the controls
+   * (portrait, where the map has no room left).
+   */
+  scores: Pt | null
   /** The logo line at the bottom; in landscape the credits button sits next to it. */
   logo: Pt
   /** Whether the credits button joins the controls (language, full screen) instead of the logo line. */
@@ -90,7 +96,8 @@ const landscape: MapLayout = {
   compass: { at: [95, 108], size: 110 },
   title: [640, 52],
   subtitle: [640, 106],
-  controls: [1165, 48],
+  controls: [1258, 48],
+  scores: [176, 214],
   logo: [640, 772],
   creditsWithControls: false,
   labels: {
@@ -158,7 +165,7 @@ const landscape: MapLayout = {
     ],
   ],
   waves: [
-    [240, 200],
+    [330, 182],
     [90, 330],
     [1060, 205],
     [1215, 300],
@@ -220,7 +227,8 @@ const portrait: MapLayout = {
   compass: { at: [92, 286], size: 96 },
   title: [400, 84],
   subtitle: [400, 166],
-  controls: [470, 270],
+  controls: [790, 270],
+  scores: null,
   logo: [400, 1588],
   creditsWithControls: true,
   labels: {

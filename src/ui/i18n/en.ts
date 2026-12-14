@@ -136,6 +136,13 @@ export const en: ShellTexts = {
     record: 'Record!',
     stars: (n: number) => (n === 1 ? '1 star of 3' : `${n} stars of 3`),
   },
+  overview: {
+    title: "Today's leaderboards",
+    /** The place on the start map. */
+    place: { name: 'Leaderboards', tagline: "All of today's lists" },
+    empty: 'Nobody has played yet today. The first leaderboard is waiting!',
+    page: (i: number, n: number) => `Page ${i} of ${n}`,
+  },
   leaderboard: {
     title: "Today's best",
     empty: 'No entries yet today. Be the first!',
@@ -153,6 +160,8 @@ export const en: ShellTexts = {
     today: 'today',
   },
   attract: {
+    /** Below "Today's leaderboards" on the attract screen. */
+    overview: 'Who did best today?',
     prompt: 'Click, tap or press a key!',
     come: 'Come and play!',
   },

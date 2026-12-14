@@ -13,3 +13,9 @@ export function useListTitle(): string {
   const t = useT()
   return t.leaderboard.title
 }
+
+/** "Bestenliste des Tages" (with the table label once one is set). */
+export function useOverviewTitle(): string {
+  const t = useT()
+  return t.overview.title
+}

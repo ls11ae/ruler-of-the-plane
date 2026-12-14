@@ -1,0 +1,158 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px 32px;
+}
+
+.versus {
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 48px auto;
+  max-width: 32em;
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+.game {
+  max-width: 1200px;
+  margin: 0 auto 20px;
+}
+
+.game h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 14px 12px;
+  background: var(--card);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  container-type: inline-size;
+}
+
+.card h3 {
+  font-size: 1.2rem;
+}
+
+.kicker {
+  font-size: 0.85em;
+  color: var(--ink-soft);
+}
+
+/* The second screen: everything large, nothing scrolls. */
+.scoreboard {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  padding: 1em 1.4em 1.2em;
+  font-size: clamp(16px, 2.2vh, 40px);
+  background: var(--parchment) url('../../../assets/kenney/cartography-pack/textures/parchmentFolded.webp')
+    center / cover;
+}
+
+.boardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3em 1.5em;
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--ink);
+}
+
+.boardHeader h1 {
+  font-size: 2em;
+}
+
+.boardHeader .versus {
+  font-size: 1.2em;
+}
+
+.scoreboard .empty {
+  font-size: 1.5em;
+}
+
+.grid {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19em), 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 0.8em;
+}
+
+/* Cards of equal height: their game, title and five rows (line heights fixed, so the height holds). */
+.grid .card {
+  height: 11.4em;
+  overflow: hidden;
+  padding: 0.5em 0.8em;
+  gap: 0.15em;
+}
+
+.grid .card > * {
+  flex: none;
+}
+
+.grid .kicker {
+  line-height: 1.3;
+}
+
+.grid .card li {
+  padding-block: 0;
+  line-height: 1.4;
+}
+
+.grid .card h3 {
+  font-size: 1.2em;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page {
+  align-self: flex-end;
+  font-size: 0.9em;
+  color: var(--ink-soft);
+}
+
+/* The attract screen's slide: the grid in the stage above the band. */
+.slide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  padding: 0.5em 1em;
+  font-size: clamp(15px, 2.1vh, 30px);
+}
+
+/* One column per card, however wide (the result screen's list has two when there is room). */
+.card ol {
+  columns: 1;
+}

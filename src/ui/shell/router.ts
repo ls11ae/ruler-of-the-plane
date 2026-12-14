@@ -11,6 +11,7 @@ export type Route =
   | { name: 'game'; game: GameId }
   | { name: 'tsp' }
   | { name: 'credits' }
+  | { name: 'scores' }
   | { name: 'demo' }
   | { name: 'unknown' }
 
@@ -20,6 +21,7 @@ export function parseRoute(hash: string): Route {
   if (path === '/demo') return { name: 'demo' }
   if (path === '/tsp') return { name: 'tsp' }
   if (path === '/credits') return { name: 'credits' }
+  if (path === '/bestenliste') return { name: 'scores' }
   const game = /^\/play\/([\w-]+)$/.exec(path)?.[1]
   if (game && isGameId(game)) return { name: 'game', game }
   return { name: 'unknown' }
@@ -33,6 +35,8 @@ export function hrefFor(route: Route): string {
       return '#/tsp'
     case 'credits':
       return '#/credits'
+    case 'scores':
+      return '#/bestenliste'
     case 'demo':
       return '#/demo'
     default:

@@ -4,6 +4,7 @@ import { AttractScreen } from './shell/AttractScreen'
 import { useBooth } from './shell/booth'
 import { Credits } from './shell/Credits'
 import { DemoPage } from './shell/DemoPage'
+import { OverviewPage, Scoreboard } from './shell/Overview'
 import { GameRoute } from './shell/GameRoute'
 import { KIOSK_IDLE_MS, useIdle } from './shell/idle'
 import { navigate, useRoute } from './shell/router'
@@ -33,8 +34,8 @@ function useStaffShortcut() {
 }
 
 /** Kiosk mode: after 90 s without input, back to the map in German, behind the attract screen. */
-function useKiosk() {
-  const kiosk = useSettings((s) => s.kiosk)
+function useKiosk(enabled: boolean) {
+  const kiosk = useSettings((s) => s.kiosk) && enabled
   const attract = useUi((s) => s.attract)
   useIdle(
     KIOSK_IDLE_MS,
@@ -59,10 +60,10 @@ function useUpdateWhenIdle(safe: boolean) {
 }
 
 /** The player's name: drawn at the start if the device has none (kiosk mode draws one per visitor). */
-function usePlayerName() {
+function usePlayerName(enabled: boolean) {
   useEffect(() => {
-    useBooth.getState().ensureName()
-  }, [])
+    if (enabled) useBooth.getState().ensureName()
+  }, [enabled])
 }
 
 export function App() {
@@ -70,10 +71,12 @@ export function App() {
   const language = useSettings((s) => s.language)
   const staffOpen = useUi((s) => s.staffOpen)
   const attract = useUi((s) => s.attract)
+  // `?scoreboard`: a second screen with the day's leaderboards only (no timeout, no names of its own).
+  const scoreboard = useUi((s) => s.scoreboard)
   useStaffShortcut()
-  useKiosk()
-  usePlayerName()
-  useUpdateWhenIdle(canReloadNow({ onStartMap: route.name === 'start', attract, staffOpen }))
+  useKiosk(!scoreboard)
+  usePlayerName(!scoreboard)
+  useUpdateWhenIdle(canReloadNow({ onStartMap: route.name === 'start' || scoreboard, attract, staffOpen }))
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -82,6 +85,15 @@ export function App() {
   useEffect(() => {
     if (route.name === 'unknown') navigate({ name: 'start' })
   }, [route.name])
+
+  if (scoreboard) {
+    return (
+      <>
+        <InkDefs />
+        <Scoreboard />
+      </>
+    )
+  }
 
   return (
     <>
@@ -92,6 +104,8 @@ export function App() {
         <TspFrame />
       ) : route.name === 'credits' ? (
         <Credits />
+      ) : route.name === 'scores' ? (
+        <OverviewPage />
       ) : route.name === 'demo' ? (
         <DemoPage />
       ) : (

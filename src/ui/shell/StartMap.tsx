@@ -46,6 +46,16 @@ function Compass({ layout }: { layout: MapLayout }) {
   )
 }
 
+/** Four corners: full screen (or, when active, the window again). */
+function FullscreenIcon({ active }: { active: boolean }) {
+  const corner = active ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'
+  return (
+    <svg className={styles.fullscreenIcon} viewBox="0 0 24 24" aria-hidden="true">
+      <path d={corner} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /** The start screen: a parchment map of the kingdom with one labelled place per game. */
 export function StartMap() {
   const t = useT()
@@ -131,6 +141,9 @@ export function StartMap() {
       {t.credits.open}
     </LinkButton>
   )
+  // Today's leaderboards: a card on the map, or (portrait) a button among the controls.
+  const scoresHref = hrefFor({ name: 'scores' })
+  const portrait = layoutName === 'portrait'
 
   return (
     <main className={styles.screen}>
@@ -151,13 +164,36 @@ export function StartMap() {
           >
             <span aria-current={language === 'de'}>DE</span>·<span aria-current={language === 'en'}>EN</span>
           </Button>
-          {fullscreen.supported && (
-            <Button onClick={fullscreen.toggle}>
-              {fullscreen.active ? t.start.exitFullscreen : t.start.fullscreen}
+          {/* The booth's browser runs in kiosk mode: full screen already. */}
+          {fullscreen.supported && !kiosk && (
+            <Button
+              onClick={fullscreen.toggle}
+              aria-label={
+                portrait ? (fullscreen.active ? t.start.exitFullscreen : t.start.fullscreen) : undefined
+              }
+            >
+              {portrait ? (
+                <FullscreenIcon active={fullscreen.active} />
+              ) : fullscreen.active ? (
+                t.start.exitFullscreen
+              ) : (
+                t.start.fullscreen
+              )}
             </Button>
           )}
           {layout.creditsWithControls && credits}
+          {!layout.scores && <LinkButton href={scoresHref}>{t.overview.place.name}</LinkButton>}
         </div>
+        {layout.scores && (
+          <a
+            className={`${styles.anchored} ${styles.place} ${styles.external}`}
+            style={at(layout, layout.scores)}
+            href={scoresHref}
+          >
+            <span className={styles.name}>{t.overview.place.name}</span>
+            <span className={styles.tagline}>{t.overview.place.tagline}</span>
+          </a>
+        )}
         {[...GAME_IDS, 'old-version' as const, 'tsp' as const].map(place)}
         <div className={`${styles.anchored} ${styles.footer}`} style={at(layout, layout.logo)}>
           <span className={styles.logo}>{t.start.logo}</span>

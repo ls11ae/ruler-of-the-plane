@@ -11,9 +11,11 @@ describe('router', () => {
     expect(parseRoute('#/demo')).toEqual({ name: 'demo' })
     expect(parseRoute('#/tsp')).toEqual({ name: 'tsp' })
     expect(parseRoute('#/credits')).toEqual({ name: 'credits' })
+    expect(parseRoute('#/bestenliste')).toEqual({ name: 'scores' })
   })
   it('round-trips', () => {
     expect(parseRoute(hrefFor({ name: 'game', game: 'frechet' }))).toEqual({ name: 'game', game: 'frechet' })
     expect(parseRoute(hrefFor({ name: 'tsp' }))).toEqual({ name: 'tsp' })
+    expect(parseRoute(hrefFor({ name: 'scores' }))).toEqual({ name: 'scores' })
   })
 })

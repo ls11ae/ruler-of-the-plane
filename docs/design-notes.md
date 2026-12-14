@@ -1485,3 +1485,24 @@ menu and the key test. The code is a re-implementation (no files copied).
   name, also for the first set, whose subtitle says "Karte 1 von 8"). A key a game no longer has (an
   orphaned map) has no title and is left out of the overview. A new set (e.g. "Umwege") adds its ids to
   `SETS` and its name to the texts; nothing else.
+- **2026-12-14 (agreed by Kevin 2026-12-14) "Bestenliste des Tages".** A new screen `#/bestenliste` shows
+  every list with entries today, grouped by game in map order, each titled as its game names the level,
+  the best five each, the most recently active lists first within a game, and the "Mensch gegen Maschine
+  (heute)" counter in the header; an empty day says "Heute hat noch niemand gespielt. Die erste
+  Bestenliste wartet!". The current name's rows are highlighted. It reads the lists again on storage
+  events and every 10 s (also the day). From the start map: a dashed card "Bestenliste · Alle Listen von
+  heute" below the compass in landscape (mirroring "Alte Ruinen"; the top right has no room beside the
+  title, the bottom right is "Rundreise"), a button among the controls in portrait, where the full-screen
+  button becomes an icon to make room (the row is anchored at its right end now). The full-screen button
+  is gone in kiosk mode (the booth browser runs in kiosk mode, full screen already).
+- **2026-12-14 (agreed by Kevin 2026-12-14) The second screen `?scoreboard`.** With this URL parameter
+  (combinable with `?table`) the window shows only the overview, large (the text scales with the window
+  height), for a monitor beside the booth: no idle timeout, no attract screen, no navigation, no name of
+  its own (it never writes the lists, except a removal). The lists are cards of equal height (game, title,
+  best five) in a grid that fills the screen; when not all fit, pages of as many as fit turn every 18 s
+  ("Seite 1 von 2"). 1920 × 1080 and 1280 × 800 hold nine cards per page. The parameter is not stored
+  (unlike `?kiosk`), so the game window of the same profile stays a game window. The attract screen
+  shows the same grid as an extra slide of 15 s after the demos when there are entries today ("Bestenliste
+  des Tages · Wer war heute am besten?" in the band; pages turn after 7.5 s). Alternatives: a scrolling
+  list on the second screen (unreadable from a distance while it moves); the overview on the attract
+  screen instead of one demo (the demos are the draw).

@@ -138,6 +138,13 @@ export const de = {
     record: 'Rekord!',
     stars: (n: number) => (n === 1 ? '1 Stern von 3' : `${n} Sterne von 3`),
   },
+  overview: {
+    title: 'Bestenliste des Tages',
+    /** The place on the start map. */
+    place: { name: 'Bestenliste', tagline: 'Alle Listen von heute' },
+    empty: 'Heute hat noch niemand gespielt. Die erste Bestenliste wartet!',
+    page: (i: number, n: number) => `Seite ${i} von ${n}`,
+  },
   leaderboard: {
     title: 'Bestenliste heute',
     empty: 'Heute noch kein Eintrag. Sei die oder der Erste!',
@@ -155,6 +162,8 @@ export const de = {
     today: 'heute',
   },
   attract: {
+    /** Below "Bestenliste des Tages" on the attract screen. */
+    overview: 'Wer war heute am besten?',
     prompt: 'Klick, tipp oder drück eine Taste!',
     come: 'Komm spielen!',
   },

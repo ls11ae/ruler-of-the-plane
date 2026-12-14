@@ -60,6 +60,22 @@
   font-size: var(--control);
 }
 
+/* Anchored by their right end, so a further button grows the row to the left. */
+.anchored.controls {
+  transform: translate(-100%, -50%);
+}
+
+/* Portrait: the leaderboards join the row, the full-screen button is an icon. */
+.stage[data-layout='portrait'] .controls {
+  font-size: max(14px, 3.7cqw);
+}
+
+.fullscreenIcon {
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: middle;
+}
+
 .controls > * {
   min-height: max(var(--hit), 2.6em);
   white-space: nowrap;

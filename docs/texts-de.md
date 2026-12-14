@@ -155,6 +155,15 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
   - n = 3: 3 Sterne von 3
   - n = 1: 1 Stern von 3
 
+### overview
+
+- `overview.title`: Bestenliste des Tages
+- `overview.place.name`: Bestenliste
+- `overview.place.tagline`: Alle Listen von heute
+- `overview.empty`: Heute hat noch niemand gespielt. Die erste Bestenliste wartet!
+- `overview.page(i, n)`:
+  - i = 2, n = 6: Seite 2 von 6
+
 ### leaderboard
 
 - `leaderboard.title`: Bestenliste heute
@@ -176,6 +185,7 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 
 ### attract
 
+- `attract.overview`: Wer war heute am besten?
 - `attract.prompt`: Klick, tipp oder drück eine Taste!
 - `attract.come`: Komm spielen!
 
