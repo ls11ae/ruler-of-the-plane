@@ -2,15 +2,20 @@ import { useEffect, useMemo, useState } from 'react'
 import { anglesAt, relax, type SteinerOptimum } from '../../../core/games/roads/junctions'
 import { mapOf, type RoadsMap } from '../../../core/games/roads/levels'
 import { kruskal, type Road } from '../../../core/games/roads/mst'
+import { greedySpanner, type GreedyStep } from '../../../core/games/roads/spanner'
 import type { Vec2 } from '../../../core/geometry/types'
-import type { RoadsSteinerLevel } from '../../../core/levels/schema'
+import type { RoadsSpannerLevel, RoadsSteinerLevel } from '../../../core/levels/schema'
 import { Board } from '../../components/Board'
 import { useBoard } from '../../components/boardContext'
+import { useLocalized } from '../../i18n'
 import { useAnimationFrame } from '../../input/hooks'
 import { useLevel } from '../../levels'
 import type { AttractProps } from '../registry'
 import { CASTLE, VILLAGES } from './art'
+import { de } from './i18n.de'
+import { en } from './i18n.en'
 import { Scenery } from './Scenery'
+import { GreedyMarks } from './Spanner'
 
 /** Maps of "Kreuzungen", one per round. */
 const DEMO_MAPS = [
@@ -20,6 +25,17 @@ const DEMO_MAPS = [
   'roads/steiner/6-wabe',
   'roads/steiner/5-kette',
 ] as const
+
+/** Maps of "Umwege" for the greedy computer, one per round. */
+const GREEDY_MAPS = [
+  'roads/spanner/4-tal',
+  'roads/spanner/5-seen',
+  'roads/spanner/3-huegel',
+  'roads/spanner/6-reich',
+] as const
+
+/** The greedy demo's timeline: a built road is looked at longer than one that is not needed. */
+const GREEDY = { taken: 800, skipped: { min: 200, max: 600, total: 7000 }, network: 3000, best: 4000 }
 
 /** Timeline: a road per Kruskal step, then the junctions appear and slide to their Steiner points. */
 const INTRO_MS = 800
@@ -191,13 +207,86 @@ function Demo({ level, onDone }: { level: RoadsSteinerLevel; onDone: () => void 
   )
 }
 
+function GreedyDemo({ level, onDone }: { level: RoadsSpannerLevel; onDone: () => void }) {
+  const t = useLocalized({ de, en })
+  const map = useMemo(() => mapOf(level), [level])
+  const { steps } = useMemo(() => greedySpanner(map.points, level.t), [map, level.t])
+  const { starts, end } = useMemo(() => {
+    const skipped = steps.filter((s) => !s.taken).length
+    const { min, max, total } = GREEDY.skipped
+    const skip = Math.min(max, Math.max(min, total / Math.max(1, skipped)))
+    const out: number[] = []
+    let at = INTRO_MS
+    for (const step of steps) {
+      out.push(at)
+      at += step.taken ? GREEDY.taken : skip
+    }
+    return { starts: out, end: at }
+  }, [steps])
+  const bestAt = end + GREEDY.network
+  const total = bestAt + GREEDY.best
+
+  const [start] = useState(() => performance.now())
+  const [now, setNow] = useState(0)
+  useAnimationFrame((time) => setNow(time - start), now < total)
+  const over = now >= total
+  useEffect(() => {
+    if (over) onDone()
+  }, [over, onDone])
+
+  const p = map.points
+  const greedy = steps.filter((s) => s.taken).map((s) => s.road)
+  const line = ([a, b]: Road, tone: Line['tone']): Line => ({ a: p[a]!, b: p[b]!, tone })
+  let lines: Line[]
+  let current: GreedyStep | null = null
+  let step: number
+  if (now < end) {
+    // The roads by length; each built only if the route so far is a detour of more than t.
+    let k = -1
+    while (k + 1 < starts.length && starts[k + 1]! <= now) k++
+    step = k + 1
+    current = k >= 0 ? steps[k]! : null
+    lines = [
+      ...steps.slice(0, Math.max(0, k)).flatMap((s) => (s.taken ? [line(s.road, 'ink')] : [])),
+      ...(current ? [line(current.road, current.taken ? 'new' : 'refused')] : []),
+    ]
+  } else if (now < bestAt) {
+    step = steps.length + 1
+    lines = greedy.map((r) => line(r, 'ink'))
+  } else {
+    // The shortest network such a map allows: the greedy one fades where it differs.
+    step = steps.length + 2
+    lines = [...greedy.map((r) => line(r, 'ghost')), ...level.optimum.roads.map((r) => line(r, 'ink'))]
+  }
+  return (
+    <div data-step={step} data-story="greedy" style={{ width: '100%', height: '100%' }}>
+      <Board bounds={map.bounds} padding={0.9} autoRotate>
+        <Scenery map={map} />
+        <Drawing map={map} lines={lines} junctions={[]} arcs={false} />
+        {current && <GreedyMarks points={p} step={current} t={t} />}
+      </Board>
+    </div>
+  )
+}
+
 /**
- * Attract demo of "Straßenbau": on a map of "Kreuzungen" the computer first builds the shortest network
- * from place to place, road by road, the cheapest first (Kruskal); then junctions appear and slide to
- * their Steiner points, where three roads meet at 120°. A different map each round.
+ * Attract demo of "Straßenbau", two stories in turn. On a map of "Kreuzungen" the computer first builds
+ * the shortest network from place to place, road by road, the cheapest first (Kruskal); then junctions
+ * appear and slide to their Steiner points, where three roads meet at 120°. On a map of "Umwege" the
+ * greedy computer looks at the roads by length and builds one only where the route so far is too long a
+ * detour; then the shortest such network appears. A different map each time.
  */
 export default function RoadsAttract({ round, onDone }: AttractProps) {
-  const level = useLevel<RoadsSteinerLevel>(DEMO_MAPS[round % DEMO_MAPS.length]!)
+  const greedy = round % 2 === 1
+  const half = Math.floor(round / 2)
+  const level = useLevel<RoadsSteinerLevel | RoadsSpannerLevel>(
+    greedy ? GREEDY_MAPS[half % GREEDY_MAPS.length]! : DEMO_MAPS[half % DEMO_MAPS.length]!,
+  )
   if (level.status !== 'ready') return null
-  return <Demo level={level.value} onDone={onDone} />
+  const { value } = level
+  return value.collection === 'roads/spanner' ? (
+    <GreedyDemo level={value} onDone={onDone} />
+  ) : (
+    <Demo level={value} onDone={onDone} />
+  )
 }

@@ -1024,11 +1024,11 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 - `randomSubtitle(villages, seed)`:
   - villages = 7, seed = 4711: Zufallsdörfer · 7 Orte · Nr. 4711
 - `km(units)`:
-  - units = 12.4: 12,4 km
+  - units = 12.4: 12,4 km
 - `times(factor)`:
   - factor = 3: 3×
 - `length(units)`:
-  - units = 12.4: Länge: 12,4 km
+  - units = 12.4: Länge: 12,4 km
 - `over(percent)`:
   - percent = „4.2“: +4,2 % über dem Optimum
 - `optimal`: Optimal!
@@ -1052,8 +1052,8 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
   - Schaffst du das kürzeste Straßennetz? Oben siehst du, wie viel länger deins ist.
 - `howToAnimation`: Straßen werden zwischen den Orten gebaut, bis alle verbunden sind
 - `stats(units, hints, time)`:
-  - units = 12.4, hints = 1, time = „1:23“: 12,4 km · 1 Tipp · 1:23
-  - units = 12.4, hints = 0, time = „1:23“: 12,4 km · ohne Tipp · 1:23
+  - units = 12.4, hints = 1, time = „1:23“: 12,4 km · 1 Tipp · 1:23
+  - units = 12.4, hints = 0, time = „1:23“: 12,4 km · ohne Tipp · 1:23
 - `explanation(n)`:
   - n = 6:
     - Der Computer nimmt die Straßen der Länge nach, die kürzeste zuerst, und überspringt jede, die einen Ring schließen würde (Kruskal, 1956).
@@ -1168,7 +1168,8 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 - `spanner.theory.bound`: In der Ebene ist das gierige Netz nie mehr als einen festen Faktor länger als das kürzeste erlaubte (für ein festes t) – nur meist eben nicht das kürzeste.
 - `spanner.theory.hard`: Das kürzeste erlaubte Netz zu finden ist NP-schwer. Für diese kleinen Karten hat der Computer vorab alle Möglichkeiten geschickt durchsucht.
 - `spanner.theory.chair`: Unser Lehrstuhl arbeitet an geometrischen Spanngraphen.
-- `spanner.theory.chart`: Die Umwege aller Paare, der Größe nach
+- `spanner.theory.chart(t)`:
+  - t = „‹t›“: Die Umwege aller Paare, der größte zuerst. Über der Linie bei ‹t› ist ein Umweg zu groß.
 - `spanner.theory.mine`: Dein Netz
 - `spanner.theory.greedyNet`: Gierig
 - `spanner.theory.best`: Am kürzesten
@@ -1177,8 +1178,8 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
   - name = „Kluge Eule“, length = „12,4 km“, largest = „‹largest›“: Kluge Eule · 12,4 km · bis ‹largest›
 - `spanner.theory.chartLabel(name, length, largest)`:
   - name = „Kluge Eule“, length = „12,4 km“, largest = „‹largest›“: Kluge Eule: 12,4 km lang, größter Umweg ‹largest›
-- `spanner.theory.limit(t)`:
-  - t = „‹t›“: erlaubt: ‹t›
+- `spanner.theory.chartApart(name, length)`:
+  - name = „Kluge Eule“, length = „12,4 km“: Kluge Eule · 12,4 km · noch nicht alles verbunden
 
 ### steiner
 

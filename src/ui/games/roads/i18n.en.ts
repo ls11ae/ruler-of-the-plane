@@ -1,6 +1,6 @@
 import type { RoadsTexts } from './i18n.de'
 
-const km = (units: number) => `${units.toFixed(1)} km`
+const km = (units: number) => `${units.toFixed(1)}\u00a0km`
 const times = (factor: number) => `${factor}×`
 
 /** Texts of "Straßenbau" in English ("Road Works"). */
@@ -135,7 +135,8 @@ export const en: RoadsTexts = {
         'In the plane, the greedy network is never more than a fixed factor longer than the shortest allowed one (for a fixed t) – it is just usually not the shortest.',
       hard: 'Finding the shortest allowed network is NP-hard. For these small maps the computer searched all possibilities cleverly in advance.',
       chair: 'Our group works on geometric spanners.',
-      chart: 'The detours of all pairs, by size',
+      chart: (t: string) =>
+        `The detours of all pairs, largest first. Above the line at ${t} a detour is too large.`,
       mine: 'Your network',
       greedyNet: 'Greedy',
       best: 'Shortest',
@@ -144,7 +145,7 @@ export const en: RoadsTexts = {
         `${name} · ${length} · up to ${largest}`,
       chartLabel: (name: string, length: string, largest: string) =>
         `${name}: ${length} long, largest detour ${largest}`,
-      limit: (t: string) => `allowed: ${t}`,
+      chartApart: (name: string, length: string) => `${name} · ${length} · not all connected yet`,
     },
   },
   steiner: {

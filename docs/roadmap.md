@@ -425,11 +425,13 @@ screen with its demos, the 90 s timeout, the staff menu with PIN and the key tes
 - Play: the controls of "Von Ort zu Ort", the length and the largest detour in the header, the worst pair
   on the map, any pair's route on hover or long press; stars (valid, at most as long as the computer,
   optimal); hints; a leaderboard per map. — done 2026-12-14 ("Fertig" hands in a valid network).
-- "Mensch gegen Maschine": the greedy computer, which can be beaten.
+- "Mensch gegen Maschine": the greedy computer, which can be beaten. — done 2026-12-14 (a draw within
+  0.5 %, proposed).
 - "Was steckt dahinter?": the greedy t-spanner step by step, the best network, the theory view with the
-  detours of all pairs.
-- "So geht's": a tree, a long detour lights up, one new road fixes it.
-- If time permits: a greedy demo in the attract rotation.
+  detours of all pairs. — done 2026-12-14.
+- "So geht's": a tree, a long detour lights up, one new road fixes it. — done 2026-12-14.
+- If time permits: a greedy demo in the attract rotation. — done 2026-12-14 (every second "Straßenbau"
+  demo).
 
 ## Phase 8: after the open house (backlog)
 

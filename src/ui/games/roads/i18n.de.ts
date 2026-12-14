@@ -3,7 +3,7 @@ import type { Hint } from '../../../core/games/roads/mst'
 import type { PlaneHint } from '../../../core/games/roads/plane'
 import type { SpannerHint } from '../../../core/games/roads/spanner'
 
-const km = (units: number) => `${units.toFixed(1).replace('.', ',')} km`
+const km = (units: number) => `${units.toFixed(1).replace('.', ',')}\u00a0km`
 /** A detour factor as shown (already rounded up to hundredths): "2,58×", "2×". */
 const times = (factor: number) => `${String(factor).replace('.', ',')}×`
 
@@ -145,7 +145,9 @@ export const de = {
         'In der Ebene ist das gierige Netz nie mehr als einen festen Faktor länger als das kürzeste erlaubte (für ein festes t) – nur meist eben nicht das kürzeste.',
       hard: 'Das kürzeste erlaubte Netz zu finden ist NP-schwer. Für diese kleinen Karten hat der Computer vorab alle Möglichkeiten geschickt durchsucht.',
       chair: 'Unser Lehrstuhl arbeitet an geometrischen Spanngraphen.',
-      chart: 'Die Umwege aller Paare, der Größe nach',
+      /** Above the charts; the dashed line in each chart is the allowed detour. */
+      chart: (t: string) =>
+        `Die Umwege aller Paare, der größte zuerst. Über der Linie bei ${t} ist ein Umweg zu groß.`,
       mine: 'Dein Netz',
       greedyNet: 'Gierig',
       best: 'Am kürzesten',
@@ -155,7 +157,8 @@ export const de = {
       /** The chart for screen readers. */
       chartLabel: (name: string, length: string, largest: string) =>
         `${name}: ${length} lang, größter Umweg ${largest}`,
-      limit: (t: string) => `erlaubt: ${t}`,
+      /** A network that does not connect every place yet. */
+      chartApart: (name: string, length: string) => `${name} · ${length} · noch nicht alles verbunden`,
     },
   },
   /** "Kreuzungen": roads may branch at junctions (Steiner tree). */

@@ -58,6 +58,7 @@ import {
 } from '../../../core/games/roads/rules'
 import {
   allRoutes,
+  greedySpanner,
   isValidSpanner,
   pairDetours,
   spannerHint,
@@ -95,8 +96,8 @@ import { LevelPicker } from './LevelPicker'
 import { PlaneAnimation, PlaneHowTo, PlaneTheory } from './Plane'
 import { RoadsLayer, type Highlight, type JunctionEditing, type Segment } from './RoadsBoard'
 import { Scenery } from './Scenery'
-import { detourText } from './detour'
-import { DetourMarks, SpannerTheory } from './Spanner'
+import { detourText, greedySoFar } from './detour'
+import { DetourMarks, GreedyMarks, SpannerAnimation, SpannerHowTo, SpannerTheory } from './Spanner'
 import { SteinerAnimation, SteinerHowTo, SteinerTheory } from './Steiner'
 import styles from './Roads.module.css'
 import { useProgress } from './store'
@@ -506,6 +507,9 @@ function SpannerScreen({
   const [theory, setTheory] = useState(false)
   const [inspect, setInspect] = useState<number | null>(null)
   const [versus, setVersus] = useState<ReturnType<typeof spannerVersus> | null>(null)
+  // The theory's greedy computer, step by step on the board.
+  const [step, setStep] = useState(0)
+  const { steps } = useMemo(() => greedySpanner(points, limit), [points, limit])
 
   const routes = useMemo(() => allRoutes(points, roads), [points, roads])
   const length = networkLength(points, roads)
@@ -558,7 +562,10 @@ function SpannerScreen({
       optimal={optimal}
       notice={notice}
       theory={theory}
-      setTheory={setTheory}
+      setTheory={(on) => {
+        setTheory(on)
+        if (!on) setStep(0)
+      }}
       finish={canFinish ? { label: t.spanner.finish, onFinish: () => finish(length, 0) } : null}
       onHint={() => {
         const h = spannerHint(points, roads, limit, level.optimum.roads)
@@ -580,15 +587,30 @@ function SpannerScreen({
           map={map}
           roads={roads}
           highlight={notice?.mark ?? null}
+          overlay={
+            theory
+              ? greedySoFar(steps, step).map(({ road, taken, current }) => ({
+                  key: roadKey(road),
+                  a: points[road[0]]!,
+                  b: points[road[1]]!,
+                  tone: current ? (taken ? 'good' : 'bad') : 'good',
+                  ghost: !current,
+                }))
+              : undefined
+          }
           marks={
-            <DetourMarks
-              points={points}
-              routes={routes}
-              limit={limit}
-              worst={marked}
-              inspect={inspect}
-              t={t}
-            />
+            theory && step > 0 && step < steps.length ? (
+              <GreedyMarks points={points} step={steps[step - 1]!} t={t} />
+            ) : (
+              <DetourMarks
+                points={points}
+                routes={routes}
+                limit={limit}
+                worst={marked}
+                inspect={inspect}
+                t={t}
+              />
+            )
           }
           onInspect={setInspect}
           onBuild={(road) => {
@@ -597,11 +619,28 @@ function SpannerScreen({
           onRemove={(road) => change(roads.filter((r) => roadKey(r) !== roadKey(road)))}
         />
       }
-      panel={<SpannerTheory level={level} roads={roads} t={t} onClose={() => setTheory(false)} />}
+      panel={
+        <SpannerTheory
+          level={level}
+          roads={roads}
+          steps={steps}
+          step={step}
+          setStep={setStep}
+          t={t}
+          onClose={() => {
+            setTheory(false)
+            setStep(0)
+          }}
+        />
+      }
       controls={{ mouse: t.spanner.hintMouse, touch: t.spanner.hintTouch }}
-      howTo={{ lines: t.spanner.howTo, animation: null }}
+      howTo={{
+        lines: t.spanner.howTo,
+        animation: <SpannerHowTo label={t.spanner.howToAnimation} t={t} />,
+      }}
       result={{
         explanation: t.spanner.explanation(detourText(level.mst.detour, t), times),
+        animation: <SpannerAnimation map={map} steps={steps} best={level.optimum.roads} t={t} />,
         more: won && versus && (
           <span className={styles.versus} data-testid="roads-versus" data-outcome={versus}>
             {t.spanner.versus[versus](t.km(greedy), t.km(won.length))}
