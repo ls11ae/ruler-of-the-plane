@@ -3,7 +3,7 @@ import type { LeaderboardEntry } from '../../core/leaderboard'
 import * as artGallery from '../games/art-gallery/boards'
 import * as roads from '../games/roads/boards'
 import * as voronoi from '../games/voronoi/boards'
-import { todaysLists } from './overview'
+import { todaysLists } from './todaysLists'
 
 const day = '2026-11-07'
 const entry = (name: string, score: number, at: number, d = day): LeaderboardEntry => ({

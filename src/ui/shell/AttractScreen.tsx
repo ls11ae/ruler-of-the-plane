@@ -5,7 +5,7 @@ import { attractLoader, GAME_IDS, type AttractProps, type GameId } from '../game
 import { useT } from '../i18n'
 import styles from './AttractScreen.module.css'
 import { OverviewSlide } from './Overview'
-import { useTodaysLists } from './overview'
+import { useTodaysLists } from './todaysLists'
 import { useGameStates } from './places'
 import { useUi } from './ui'
 

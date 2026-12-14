@@ -6,7 +6,7 @@ import { useT } from '../i18n'
 import { useOverviewTitle } from '../components/leaderboardHooks'
 import { useRemoval } from '../components/removal'
 import styles from './Overview.module.css'
-import { useTodaysLists, type TodaysList } from './overview'
+import { useTodaysLists, type TodaysList } from './todaysLists'
 
 /** The lists shown per list on the overview. */
 export const OVERVIEW_ROWS = 5

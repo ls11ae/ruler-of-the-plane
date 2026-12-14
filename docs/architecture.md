@@ -94,7 +94,7 @@ touches no shared file:
   the store. Leaderboard rules (one entry per name, list and day, the best kept, 300 per list, names
   drawn avoiding today's) are pure functions in `src/core/leaderboard.ts`.
 - Leaderboards: "Bestenliste des Tages" (`#/bestenliste`, `shell/Overview.tsx`, lists from
-  `shell/overview.ts`) and, with `?scoreboard`, the same as a full-screen second screen without timeout,
+  `shell/todaysLists.ts`) and, with `?scoreboard`, the same as a full-screen second screen without timeout,
   attract screen or navigation, its pages turning every 18 s; the attract screen shows it as a slide
   after the demos. Removing an entry: a long press (1.5 s) or Shift+Delete on a row of any `ScoreList`
   asks through the one `components/RemoveEntryDialog` (store `components/removal.ts`).
