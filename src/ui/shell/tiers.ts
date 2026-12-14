@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Tier } from '../../core/tiers'
 import { GAME_TIERS, type GameId } from '../games/registry'
-import { useSettings } from './settings'
+import { roadsTierBeforeUmwege, useSettings } from './settings'
 import { persistStorage } from './storage'
 import { useUi } from './ui'
 
@@ -23,9 +23,15 @@ export const useTierMemory = create<TierMemory>()(
     }),
     {
       name: 'rotp-tiers',
-      version: 1,
+      version: 2,
       storage: persistStorage,
       partialize: ({ last }) => ({ last }),
+      // Version 1: "Straßenbau" had three tiers (its "Mittel" is "Knifflig" now).
+      migrate: (persisted, version) => {
+        const old = (persisted ?? {}) as { last?: TierMemory['last'] }
+        const last = old.last ?? {}
+        return { last: version < 2 ? roadsTierBeforeUmwege(last) : last } as TierMemory
+      },
     },
   ),
 )

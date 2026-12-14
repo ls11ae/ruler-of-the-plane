@@ -59,7 +59,7 @@ export const useSettings = create<Settings>()(
     }),
     {
       name: 'rotp-settings',
-      version: 2,
+      version: 3,
       storage: persistStorage,
       partialize: ({ language, kiosk, disabledGames, tierDefaults, table }): Stored => ({
         language,
@@ -69,11 +69,14 @@ export const useSettings = create<Settings>()(
         table,
       }),
       // Version 1 had one difficulty for the computer opponents ("normal" by default), used only by
-      // "Erobere das Land": "easy" or "hard" (changed by the staff) becomes its suggested tier.
+      // "Erobere das Land": "easy" or "hard" (changed by the staff) becomes its suggested tier. Up to
+      // version 2 "Straßenbau" had three tiers: its "Mittel" ("Kreuzungen") is "Knifflig" now.
       migrate: (persisted, version) => {
         const old = (persisted ?? {}) as Partial<Stored> & { difficulty?: unknown }
         const { difficulty, ...rest } = old
-        if (version >= 2) return { ...rest, tierDefaults: rest.tierDefaults ?? {} } as Stored
+        if (version >= 3) return { ...rest, tierDefaults: rest.tierDefaults ?? {} } as Stored
+        if (version === 2)
+          return { ...rest, tierDefaults: roadsTierBeforeUmwege(rest.tierDefaults ?? {}) } as Stored
         return {
           ...rest,
           tierDefaults: isTier(difficulty) ? { voronoi: difficulty } : {},
@@ -82,6 +85,14 @@ export const useSettings = create<Settings>()(
     },
   ),
 )
+
+/**
+ * Tiers stored before "Straßenbau" got four (2026-12-14): its "Mittel" was "Kreuzungen", which is
+ * "Knifflig" now ("Mittel" is "Umwege"). The other games keep their tiers.
+ */
+export function roadsTierBeforeUmwege<T extends Partial<Record<GameId, Tier>>>(tiers: T): T {
+  return tiers.roads === 'medium' ? { ...tiers, roads: 'tricky' } : tiers
+}
 
 /** `?kiosk` (or `?kiosk=1`) switches kiosk mode on and keeps it on; `?kiosk=0` switches it off. */
 export function applyKioskParameter(search: string): void {

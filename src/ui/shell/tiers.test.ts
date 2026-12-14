@@ -36,6 +36,15 @@ describe('tiers', () => {
     }
   })
 
+  it('remembers "Kreuzungen" as "Knifflig" from before "Straßenbau" had four tiers', async () => {
+    localStorage.setItem(
+      'rotp-tiers',
+      JSON.stringify({ state: { last: { roads: 'medium', frechet: 'medium' } }, version: 1 }),
+    )
+    await useTierMemory.persist.rehydrate()
+    expect(useTierMemory.getState().last).toEqual({ roads: 'tricky', frechet: 'medium' })
+  })
+
   it('forgets the tiers played when the kiosk timeout shows the attract screen', () => {
     act(() => {
       useTierMemory.getState().setLast('roads', 'medium')

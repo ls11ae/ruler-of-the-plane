@@ -21,6 +21,20 @@ describe('settings', () => {
     expect('difficulty' in s).toBe(false)
   })
 
+  it('keeps the set the staff suggested for "Straßenbau": its old "Mittel" is "Knifflig" now', async () => {
+    const tierDefaults = { roads: 'medium', voronoi: 'medium' }
+    expect((await loadVersion(2, { language: 'de', tierDefaults })).tierDefaults).toEqual({
+      roads: 'tricky',
+      voronoi: 'medium',
+    })
+    expect((await loadVersion(2, { tierDefaults: { roads: 'hard' } })).tierDefaults).toEqual({
+      roads: 'hard',
+    })
+    expect((await loadVersion(3, { tierDefaults: { roads: 'medium' } })).tierDefaults).toEqual({
+      roads: 'medium',
+    })
+  })
+
   it('sets and clears the tier the staff suggests per game', () => {
     useSettings.getState().setTierDefault('frechet', 'medium')
     expect(useSettings.getState().tierDefaults.frechet).toBe('medium')
