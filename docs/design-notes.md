@@ -1592,3 +1592,51 @@ three. The other games keep their three tiers.
   t. Network lengths are compared as in "Von Ort zu Ort": equal up to the rounding of the coordinates,
   and up to 0.5 % longer than the optimum counts as optimal (`NEAR_OPTIMAL`), which also covers two
   near-equal valid networks (the "+0,1 %" bug of map 6 of "Von Ort zu Ort").
+- **2026-12-14 Playing "Umwege".** The controls of "Von Ort zu Ort". The header shows the length and,
+  once all places are joined, the largest detour against t ("Größter Umweg: 2,58× – erlaubt 2×"); a
+  valid network shows how much longer than the optimum it is ("Alle Umwege höchstens 2× · +4,3 %"). The
+  map marks one pair: while places are apart the closest pair without a route ("keine Verbindung"),
+  else the worst pair, with its route as a broad wash and its straight line dashed and labelled. A place
+  under the mouse (with no road being started) or held for 0.5 s on a touch screen shows its straight
+  lines to all other places, each labelled with its detour; too long ones are dashed, heavier and carry
+  a cross, so not by colour alone. Letting go of a held place builds and selects nothing. Alternatives:
+  all pairs at once (unreadable from 7 places on); a pair picked by two taps (clashes with building).
+- **2026-12-14 Solved when valid, handed in with "Fertig".** Unlike the other sets a valid network is
+  not wrong, only longer, and the player decides when to stop: "Fertig" appears beside the header's
+  buttons once the network is valid (and again whenever it is shorter than the one handed in); the
+  optimal network finishes by itself after the usual pause. Stars: 1 for a valid network, 2 when at most
+  as long as the greedy computer's (a draw counts), 3 when optimal (within 0.5 %); hints cap the stars as
+  in the other sets. Hints lead to the stored optimum: a road joining two parts, a road on the optimum's
+  route of the worst pair, a road whose removal keeps every detour allowed, or a road outside the
+  optimum. Today's list of a map ranks by length, one decimal (shorter first; the title is "Umwege 1").
+  Alternatives: solved only when optimal (a valid network would feel like a failure); solved at once
+  when valid (no reason to save road).
+- **2026-12-14 (proposed) "Mensch gegen Maschine" against the greedy computer, a draw within 0.5 %.**
+  The result names both lengths ("Der Computer baut gierig 9,4 km – du nur 9,0 km!", "Rekord!" when
+  shorter). The tally counts a map once, at its first finish: the person if shorter than the greedy
+  network by more than 0.5 %, the machine if longer by more than 0.5 %, and a draw (not counted)
+  otherwise, the same tolerance as "optimal". Alternatives: exact comparison (building the greedy
+  network itself would win or lose by rounding); counting every finish (one visitor could fill the
+  tally).
+- **2026-12-14 "Was steckt dahinter?" and the theory of "Umwege".** The animation runs the greedy
+  computer: the roads by length, each with the route between its ends so far (a wash) and its detour in
+  the caption, built in the player's colour or skipped in the warning colour; a built road gets 0.6 s,
+  a skipped one 0.11–0.42 s (about 5 s for all skipped roads together), so the 78 steps of map 6 take
+  about 17 s; then the greedy network, then the shortest one with the greedy roads it does not need faded. The
+  theory runs the same steps on the board ("Nächster Schritt", "Alle Schritte", "Von vorn", as Kruskal in
+  "Von Ort zu Ort"), says that such networks are geometric spanners (t-spanners), that the greedy network
+  is within a constant factor of the shortest allowed one in the plane for a fixed t, and that the
+  shortest is NP-hard, and shows the detours of all pairs as sorted bars over a dashed line at t for four
+  networks (the player's, greedy, shortest, the minimum spanning tree), on one scale. No paper is cited;
+  the third sentence is Kevin's "Unser Lehrstuhl arbeitet an geometrischen Spanngraphen." Alternatives: a
+  histogram (hides the largest detour); the chart only for the player's network (no comparison).
+- **2026-12-14 "So geht's" and the attract demo of "Umwege".** "So geht's" loops a tree round a bay
+  whose two ends are neighbours: the tree appears, their route lights up with its detour (2,98×), and one
+  road between them fixes it ("Alle Umwege höchstens 2×"). The attract rotation alternates the two
+  stories of "Straßenbau": Kruskal and the junctions on a map of "Kreuzungen" (as before, first), then
+  the greedy computer on a map of "Umwege" (maps 4, 5, 3, 6 in turn; at most about 35 s, under the 40 s
+  a demo may take).
+- **2026-12-14 Two small fixes in "Straßenbau" found on the way.** The green "Optimal!" in the header
+  had a contrast of 2.7 : 1 on the paper (no accessibility test had reached an optimal network before);
+  it is a darker shade of the person's green now (4.7 : 1). Lengths keep "km" on the line of their
+  number (a no-break space), which the versus line on a phone needed.

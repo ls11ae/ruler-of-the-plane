@@ -110,6 +110,8 @@ Level order in the scenes:
   weight plus a greedy (not minimum) matching on the odd vertices, without shortcutting, although the UI
   calls it "Christofides". Replaced by a link to tsp-boards.
 - Endless mode (after all levels are beaten): random levels with level + 3 settlements; spanner t = 1.5.
+- Web version: the t-spanner game is the set "Umwege" of "Straßenbau" (2026-12-14), on six generated
+  maps with exact optima instead of the four Unity maps, which do not fit (see the decision log).
 
 ## Divide (ham sandwich)
 
