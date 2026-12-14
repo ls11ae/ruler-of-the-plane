@@ -156,6 +156,10 @@ export const en: ShellTexts = {
     otherName: 'Other name',
     recorded: (name: string) => `Entered as ${name}.`,
     kept: (name: string) => `You did better earlier today: the entry of ${name} stays.`,
+    /** Removing an entry (staff: hold a row for 1.5 s, or Shift+Delete on it). */
+    removeAsk: (name: string) => `Remove “${name}” from the leaderboard?`,
+    remove: 'Remove',
+    cancel: 'Cancel',
   },
   versus: {
     title: 'Humans vs. Machine',

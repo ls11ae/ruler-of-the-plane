@@ -1524,3 +1524,15 @@ menu and the key test. The code is a re-implementation (no files copied).
   profile). The attract screen's band keeps the plain "Bestenliste des Tages" (its title font has no room).
   Alternatives: the label only from the address, as in tsp-boards (a reload without it would lose it); a
   place of its own on the map (none is free in portrait).
+- **2026-12-14 (agreed by Kevin 2026-12-14) Removing an entry.** The staff hold a row for 1.5 s, or focus
+  it (every row of a list is focusable) and press Shift+Delete; a confirmation „Kluge Eule 7“ aus der
+  Bestenliste entfernen? repeats the row and offers "Entfernen" and "Abbrechen" (the focus starts on
+  "Abbrechen"; Escape cancels). It removes that one entry by value, after reading the stored lists again,
+  so an entry another window added meanwhile stays. It works in every list view: while playing, on the
+  result screen, on the overview and on the second screen (whose pages stand still while the question is
+  open); not on the attract screen, where any touch wakes the app. No PIN, as in tsp-boards: the booth is
+  staffed, and the confirmation keeps it from happening by accident. "Bestenlisten löschen" in the staff
+  menu stays. The confirmation is one dialog for the whole app (`RemoveEntryDialog`, a small store
+  `removal.ts`), so it survives the second screen turning a page; Escape now closes only the latest of two
+  open overlays (shared `Overlay`). Alternatives: a PIN (slows the staff down at a busy booth); a
+  remove button on every row (visitors would press it).

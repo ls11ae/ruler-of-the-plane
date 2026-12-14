@@ -158,6 +158,10 @@ export const de = {
     otherName: 'Anderer Name',
     recorded: (name: string) => `Eingetragen als ${name}.`,
     kept: (name: string) => `Heute warst du schon besser: Der Eintrag von ${name} bleibt.`,
+    /** Removing an entry (staff: hold a row for 1.5 s, or Shift+Delete on it). */
+    removeAsk: (name: string) => `„${name}“ aus der Bestenliste entfernen?`,
+    remove: 'Entfernen',
+    cancel: 'Abbrechen',
   },
   versus: {
     title: 'Mensch gegen Maschine',

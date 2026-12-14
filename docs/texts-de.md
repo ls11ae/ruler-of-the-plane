@@ -184,6 +184,10 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
   - name = „Kluge Eule“: Eingetragen als Kluge Eule.
 - `leaderboard.kept(name)`:
   - name = „Kluge Eule“: Heute warst du schon besser: Der Eintrag von Kluge Eule bleibt.
+- `leaderboard.removeAsk(name)`:
+  - name = „Kluge Eule“: „Kluge Eule“ aus der Bestenliste entfernen?
+- `leaderboard.remove`: Entfernen
+- `leaderboard.cancel`: Abbrechen
 
 ### versus
 

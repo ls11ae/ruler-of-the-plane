@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nameKey, type LeaderboardEntry } from '../../core/leaderboard'
 import { de } from '../i18n/de'
 import { reloadBooth, today, useBooth } from '../shell/booth'
 import { useSettings } from '../shell/settings'
 import { useUi } from '../shell/ui'
 import { LeaderboardPanel, PlayerNameLine, ScoreList } from './Leaderboard'
+import { RemoveEntryDialog } from './RemoveEntryDialog'
+import { LONG_PRESS_MS, useRemoval } from './removal'
 import type { LeaderboardSubmission } from './ResultScreen'
 
 const spec = { higherIsBetter: false }
@@ -40,6 +42,7 @@ beforeEach(() => {
     useSettings.setState({ language: 'de' })
     useBooth.setState({ boards: {}, me: { name: 'owl', number: 7 } })
     useUi.setState({ attract: false })
+    useRemoval.getState().close()
   })
 })
 
@@ -105,6 +108,65 @@ describe('recording', () => {
     act(() => useBooth.setState({ boards: { d: [entry('owl', 7, 3, 1)] } }))
     render(<ScoreList board="d" spec={spec} format={(s) => `${s}`} />)
     expect(screen.getByRole('listitem').className).toMatch(/mine/)
+  })
+})
+
+describe('removing an entry', () => {
+  const list = () => (
+    <>
+      <ScoreList board="c" spec={spec} format={(s) => `${s} Schritte`} />
+      <RemoveEntryDialog />
+    </>
+  )
+  const rows = () => screen.getAllByRole('listitem').map((r) => r.textContent)
+
+  it('asks on Shift+Delete; "Abbrechen" keeps the entry, "Entfernen" removes that one', () => {
+    act(() => useBooth.setState({ boards: { c: [entry('fox', 3, 12, 1), entry('owl', 7, 10, 2)] } }))
+    render(list())
+    const fox = screen.getByText('Flinker Fuchs 3').closest('li')!
+    fireEvent.keyDown(fox, { key: 'Delete' })
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    fireEvent.keyDown(fox, { key: 'Delete', shiftKey: true })
+    const dialog = screen.getByRole('alertdialog', {
+      name: '„Flinker Fuchs 3“ aus der Bestenliste entfernen?',
+    })
+    expect(dialog.textContent).toContain('2. Flinker Fuchs 3 · 12 Schritte')
+    act(() => screen.getByRole('button', { name: 'Abbrechen' }).click())
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(rows()).toHaveLength(2)
+    expect(document.activeElement).toBe(fox)
+    fireEvent.keyDown(fox, { key: 'Delete', shiftKey: true })
+    act(() => screen.getByRole('button', { name: 'Entfernen' }).click())
+    expect(rows()).toEqual(['1.Kluge Eule 710 Schritte'])
+    expect(JSON.parse(localStorage.getItem('rotp-booth')!).state.boards.c).toHaveLength(1)
+  })
+
+  it('asks after holding a row for 1.5 s, not on a shorter press', () => {
+    vi.useFakeTimers()
+    try {
+      act(() => useBooth.setState({ boards: { c: [entry('fox', 3, 12, 1)] } }))
+      render(list())
+      const fox = screen.getByText('Flinker Fuchs 3').closest('li')!
+      fireEvent.pointerDown(fox, { button: 0 })
+      act(() => vi.advanceTimersByTime(LONG_PRESS_MS - 100))
+      fireEvent.pointerUp(fox)
+      act(() => vi.advanceTimersByTime(1000))
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+      fireEvent.pointerDown(fox, { button: 0 })
+      act(() => vi.advanceTimersByTime(LONG_PRESS_MS))
+      expect(screen.getByRole('alertdialog')).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('removes by value: an entry the other window added meanwhile stays', () => {
+    act(() => useBooth.setState({ boards: { c: [entry('fox', 3, 12, 1)] } }))
+    render(list())
+    fireEvent.keyDown(screen.getByText('Flinker Fuchs 3').closest('li')!, { key: 'Delete', shiftKey: true })
+    writeFromOtherWindow({ c: [entry('fox', 3, 12, 1), entry('bee', 2, 11, 3)] })
+    act(() => screen.getByRole('button', { name: 'Entfernen' }).click())
+    expect(useBooth.getState().boards.c!.map(nameKey)).toEqual(['bee 2'])
   })
 })
 

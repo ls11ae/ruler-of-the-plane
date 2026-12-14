@@ -128,3 +128,27 @@
     width: 210px;
   }
 }
+
+/* Rows the staff can remove (long press, Shift+Delete): no text selection or callout on a long touch. */
+.removable li {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.removable li:focus-visible {
+  outline-offset: -3px;
+}
+
+.removable:focus {
+  outline: none;
+}
+
+/* The confirmation of a removal, and the row it asks about. */
+.removeCard {
+  --card-width: 640px;
+}
+
+.removeRow {
+  font-size: 1.2rem;
+}

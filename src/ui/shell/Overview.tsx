@@ -4,6 +4,7 @@ import { ScoreList } from '../components/Leaderboard'
 import { VersusCounter } from '../components/VersusCounter'
 import { useT } from '../i18n'
 import { useOverviewTitle } from '../components/leaderboardHooks'
+import { useRemoval } from '../components/removal'
 import styles from './Overview.module.css'
 import { useTodaysLists, type TodaysList } from './overview'
 
@@ -17,10 +18,12 @@ function ListCard({
   list,
   withGame,
   highlight,
+  removable = true,
 }: {
   list: TodaysList
   withGame?: boolean
   highlight: boolean
+  removable?: boolean
 }) {
   const t = useT()
   return (
@@ -33,6 +36,7 @@ function ListCard({
         format={list.info.format}
         limit={OVERVIEW_ROWS}
         mine={highlight ? undefined : null}
+        removable={removable}
       />
     </article>
   )
@@ -67,8 +71,18 @@ export function OverviewPage() {
  * The lists as cards of equal size in a grid that fills its box, in pages of as many cards as fit, turned
  * every `pageMs` (the second screen and the attract slide; nothing scrolls there).
  */
-function PagedCards({ lists, pageMs }: { lists: TodaysList[]; pageMs: number }) {
+function PagedCards({
+  lists,
+  pageMs,
+  removable = true,
+}: {
+  lists: TodaysList[]
+  pageMs: number
+  removable?: boolean
+}) {
   const t = useT()
+  // The pages stand still while the staff are asked whether to remove an entry.
+  const asking = useRemoval((s) => s.request !== null)
   const grid = useRef<HTMLDivElement>(null)
   const [perPage, setPerPage] = useState(lists.length || 1)
   const [page, setPage] = useState(0)
@@ -96,16 +110,16 @@ function PagedCards({ lists, pageMs }: { lists: TodaysList[]; pageMs: number }) 
   }, [any])
 
   useEffect(() => {
-    if (pages < 2) return
+    if (pages < 2 || asking) return
     const timer = window.setInterval(() => setPage((p) => p + 1), pageMs)
     return () => window.clearInterval(timer)
-  }, [pages, pageMs])
+  }, [pages, pageMs, asking])
 
   return (
     <>
       <div ref={grid} className={styles.grid}>
         {lists.slice(shown * perPage, (shown + 1) * perPage).map((list) => (
-          <ListCard key={list.key} list={list} withGame highlight={false} />
+          <ListCard key={list.key} list={list} withGame highlight={false} removable={removable} />
         ))}
       </div>
       {pages > 1 && (
@@ -145,7 +159,7 @@ export function Scoreboard() {
 export function OverviewSlide({ lists }: { lists: TodaysList[] }) {
   return (
     <div className={styles.slide} data-testid="attract-overview">
-      <PagedCards lists={lists} pageMs={7_500} />
+      <PagedCards lists={lists} pageMs={7_500} removable={false} />
     </div>
   )
 }

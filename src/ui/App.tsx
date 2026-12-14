@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { InkDefs } from './components/InkDefs'
+import { RemoveEntryDialog } from './components/RemoveEntryDialog'
 import { AttractScreen } from './shell/AttractScreen'
 import { useBooth } from './shell/booth'
 import { Credits } from './shell/Credits'
@@ -83,6 +84,7 @@ export function App() {
       <>
         <InkDefs />
         <Scoreboard />
+        <RemoveEntryDialog />
       </>
     )
   }
@@ -103,6 +105,7 @@ export function App() {
       ) : (
         <StartMap />
       )}
+      <RemoveEntryDialog />
       {attract && <AttractScreen />}
       {staffOpen && <StaffMenu />}
     </>
