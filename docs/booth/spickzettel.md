@@ -19,12 +19,24 @@ Tag der offenen Tür, Samstag 7. November 2026 · Lehrstuhl 11 · Algorithm Engi
 - Niemand kommt aus der App heraus: „Alte Ruinen“ und „Impressum · Datenschutz“ zeigen nur Adressen und
   QR-Codes; die „Rundreise“ (TSP-Spiel) läuft in einem Rahmen, „‹ Karte“ führt zurück.
 
+## Bestenlisten
+
+- Jede Person bekommt **automatisch einen Namen** („Kluge Eule 7“, „Anderer Name“ zieht einen neuen);
+  jedes beendete Spiel steht sofort in der **Bestenliste von heute**, ein besseres ersetzt das alte.
+- **„Nächste Person“** (Karte oder Kopfzeile): Spielstand zurück, neuer Name – für die nächste Person.
+- **Eintrag entfernen:** die Zeile **1,5 s gedrückt halten** (oder anklicken, **Umschalt+Entf**) →
+  „Entfernen“. Alles löschen: Personalmenü → „Bestenlisten löschen“.
+- **Zweiter Bildschirm** (Windows-Taste+P → „Erweitern“): Personalmenü → **„Zweiter Bildschirm“** öffnet
+  die „Bestenliste des Tages“ in einem zweiten Fenster; mit **Windows-Taste+Umschalt+→** hinüberschieben
+  (nicht im Vollbild: F11), dann wieder ins Spiel klicken.
+- **Zwei Laptops:** Personalmenü → Tisch „1“ bzw. „2“; Karte und Listen zeigen „Tisch 1“.
+
 ## Personalmenü
 
 - **Strg+Umschalt+S**, oder den **Kompass** oben links auf der Karte **3 s gedrückt halten**; dann die
   **PIN (PIN von Kevin)**.
-- Spiele an/aus („Heute geschlossen“), Schwierigkeit, Kiosk-Modus, Bestenlisten löschen, „Mensch gegen
-  Maschine“ auf 0 : 0, Startbild zeigen, Tastentest; unten die Version.
+- Spiele an/aus („Heute geschlossen“), Schwierigkeit, Kiosk-Modus, Tisch, Bestenlisten löschen, „Mensch
+  gegen Maschine“ auf 0 : 0, Startbild zeigen, Tastentest; unten die Version.
 
 ## Tastentest
 

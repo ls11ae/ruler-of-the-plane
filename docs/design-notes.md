@@ -1536,3 +1536,14 @@ menu and the key test. The code is a re-implementation (no files copied).
   `removal.ts`), so it survives the second screen turning a page; Escape now closes only the latest of two
   open overlays (shared `Overlay`). Alternatives: a PIN (slows the staff down at a busy booth); a
   remove button on every row (visitors would press it).
+- **2026-12-14 The second screen at the booth: a button in the staff menu, moved by hand.** The staff
+  menu's "Zweiter Bildschirm" opens `?scoreboard` with `window.open` in a window of its own: the same
+  browser profile, so the same lists, with no command line to type; the staff move it to the second
+  monitor with Windows+Shift+Right arrow (F11 if it is not full screen). As a fallback the booth README
+  gives the `Win+R` command that hands the address to the running kiosk Chrome. `Start-Stand.cmd` does
+  not open it: a second window of the running kiosk Chrome cannot be placed on a given monitor from the
+  command line (the running browser takes over the command line and ignores `--window-position`), and
+  whether it opens full screen can only be tried on the booth laptops; the laptop checklist asks how it
+  opened, so a later release can add an option. Alternatives: a second Chrome with a copy of the profile
+  (two profiles never see each other's lists); the Window Management API (asks for a permission, which
+  the stand's Chrome denies); a `.cmd` in the package (untested on Windows, and a fixed port).

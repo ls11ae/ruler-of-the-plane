@@ -220,6 +220,8 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 - `staff.table`: Tisch
 - `staff.tableHint`: Für zwei Laptops nebeneinander, z. B. „1“: zeigt „Tisch 1“ über den Bestenlisten. Leer: kein Tisch.
 - `staff.tableInvalid`: Nur Buchstaben, Ziffern, Leerzeichen, \_ und -, höchstens 12 Zeichen.
+- `staff.scoreboard`: Zweiter Bildschirm
+- `staff.scoreboardHint`: Die „Bestenliste des Tages“ groß in einem eigenen Fenster: mit Windows-Taste+Umschalt+Pfeil rechts auf den zweiten Bildschirm schieben.
 - `staff.data`: Daten
 - `staff.resetLeaderboards`: Bestenlisten löschen
 - `staff.resetVersus`: Mensch gegen Maschine auf 0 : 0

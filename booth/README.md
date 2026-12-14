@@ -34,6 +34,32 @@ the build is the normal one) and tsp-boards at `/tsp-boards/` on the same origin
 needs (see the decision log, Phase 6). The browser profile, and with it the leaderboards, the staff
 settings and the app's offline copy, belongs to that origin: keep the port.
 
+## The second screen and two laptops
+
+The leaderboards live in the browser profile, so a second screen beside the booth shows them from a
+**second window of the same profile**: the staff menu's button "Zweiter Bildschirm" opens the app with
+`?scoreboard` in a window of its own (`window.open`, so the same profile and the same lists), and
+`Win+Shift+→` moves it to the other monitor (Windows: `Win+P` → "Extend"; F11 if it is not full screen).
+`?scoreboard` shows only "Bestenliste des Tages", large, without timeout, attract screen or navigation,
+and is not stored, so the game window stays a game window. The two windows stay consistent: every write
+reads the stored lists first, and both follow the other's changes (storage events, and the overview
+re-reads every 10 s). If the button opens nothing (a browser that blocks the window), `Win+R` and
+
+```
+chrome --user-data-dir="%LOCALAPPDATA%\RulerOfThePlane\profile-chrome" --new-window http://localhost:8137/ruler-of-the-plane/?scoreboard
+```
+
+hand the address to the running kiosk Chrome of the stand profile, which opens it as a second window.
+
+This is the manual way on purpose: whether Chrome in kiosk mode reliably puts a second window on a second
+monitor (`--window-position` is ignored when the running browser takes over a command line) can only be
+tried on the booth laptops, so `Start-Stand.cmd` does not try it; the laptop checklist asks how the window
+opened, and a later release can add an option to `Start-Stand.cmd` if it works reliably.
+
+Two laptops side by side each keep their own lists (their own profiles). `?table=1` in the address, or
+the staff menu's field "Tisch", labels a laptop "Tisch 1" on the start map, in the list headings and on
+the second screen; the label is stored in the settings, so it stays after a reload.
+
 ## The pieces
 
 - [`scripts/server.ps1`](scripts/server.ps1): a static server on `System.Net.HttpListener`, which Windows

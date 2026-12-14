@@ -191,6 +191,9 @@ export const en: ShellTexts = {
     tableHint:
       'For two laptops side by side, e.g. “1”: shows “Table 1” above the leaderboards. Empty: no table.',
     tableInvalid: 'Only letters, digits, spaces, _ and -, at most 12 characters.',
+    scoreboard: 'Second screen',
+    scoreboardHint:
+      '“Today’s leaderboards”, large, in a window of its own: move it to the second monitor with Windows+Shift+Right arrow.',
     data: 'Data',
     resetLeaderboards: 'Clear leaderboards',
     resetVersus: 'Humans vs. Machine to 0 : 0',

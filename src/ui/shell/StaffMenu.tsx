@@ -86,6 +86,12 @@ function TableField() {
   )
 }
 
+/** The second screen: this app with `?scoreboard` in a window of its own (the same profile, so the same lists). */
+function openScoreboardWindow(): void {
+  const { origin, pathname } = window.location
+  window.open(`${origin}${pathname}?scoreboard`, 'rotp-scoreboard', 'popup,width=1280,height=800')
+}
+
 function ConfirmButton({ label, onConfirm }: { label: string; onConfirm: () => void }) {
   const t = useT()
   const [step, setStep] = useState<'idle' | 'confirm' | 'done'>('idle')
@@ -199,6 +205,12 @@ export function StaffMenu() {
             </Button>
           </div>
           <TableField />
+          <div className={styles.row}>
+            <span className={styles.muted}>{t.staff.scoreboardHint}</span>
+            <Button small onClick={openScoreboardWindow}>
+              {t.staff.scoreboard}
+            </Button>
+          </div>
         </section>
         <section className={styles.section}>
           <h3>{t.staff.data}</h3>

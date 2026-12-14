@@ -193,6 +193,9 @@ export const de = {
     tableHint:
       'Für zwei Laptops nebeneinander, z. B. „1“: zeigt „Tisch 1“ über den Bestenlisten. Leer: kein Tisch.',
     tableInvalid: 'Nur Buchstaben, Ziffern, Leerzeichen, _ und -, höchstens 12 Zeichen.',
+    scoreboard: 'Zweiter Bildschirm',
+    scoreboardHint:
+      'Die „Bestenliste des Tages“ groß in einem eigenen Fenster: mit Windows-Taste+Umschalt+Pfeil rechts auf den zweiten Bildschirm schieben.',
     data: 'Daten',
     resetLeaderboards: 'Bestenlisten löschen',
     resetVersus: 'Mensch gegen Maschine auf 0 : 0',
