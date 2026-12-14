@@ -4,15 +4,24 @@ import { boundsOf } from '../../src/core/geometry/polygon'
 import type { Vec2 } from '../../src/core/geometry/types'
 import { componentCount, kruskal, networkLength, roadKey, type Road } from '../../src/core/games/roads/mst'
 import { crossings, freeTree, greedyPlane, joinsTwoKinds } from '../../src/core/games/roads/plane'
-import type { RoadsBichromaticLevel, RoadsSteinerLevel } from '../../src/core/levels/schema'
+import { dilation, greedySpanner, isValidSpanner } from '../../src/core/games/roads/spanner'
+import type {
+  RoadsBichromaticLevel,
+  RoadsSpannerLevel,
+  RoadsSteinerLevel,
+} from '../../src/core/levels/schema'
 import { parseLevelName, round } from './convert'
 
 /**
- * The bonus sets of "Straßenbau" from `levels/roads/`: "Kreuzungen" (`steiner/`, Euclidean Steiner trees)
- * and "Zwei Sorten" (`bichromatic/`, minimum plane bichromatic spanning trees). Each source file holds the
- * places and the optimum computed offline (`scripts/roads/steiner-maps.ts`, `scripts/roads/bichromatic.py`);
- * the import checks the optimum's shape and lengths and adds id, number and bounds.
+ * The bonus sets of "Straßenbau" from `levels/roads/`: "Umwege" (`spanner/`, minimum-weight t-spanners),
+ * "Kreuzungen" (`steiner/`, Euclidean Steiner trees) and "Zwei Sorten" (`bichromatic/`, minimum plane
+ * bichromatic spanning trees). Each source file holds the places and the optimum computed offline
+ * (`scripts/roads/spanner.py`, `scripts/roads/steiner-maps.ts`, `scripts/roads/bichromatic.py`); the import
+ * checks the optimum's shape and lengths and adds id, number and bounds.
  */
+type Spanner = Omit<RoadsSpannerLevel, 'id' | 'collection' | 'number' | 'source' | 'bounds'> & {
+  seed?: number
+}
 type Steiner = Omit<RoadsSteinerLevel, 'id' | 'collection' | 'number' | 'source' | 'bounds'>
 type Bichromatic = Omit<RoadsBichromaticLevel, 'id' | 'collection' | 'number' | 'source' | 'bounds'>
 
@@ -36,6 +45,36 @@ function checkTree(
     `${what} is no spanning tree`,
   )
   check(close(networkLength(nodes, roads), length), file, `${what}: length differs`)
+}
+
+function spanner(file: string, rel: string, s: Spanner): RoadsSpannerLevel {
+  const points = [...s.villages, ...s.castles]
+  check(isValidSpanner(points, s.optimum.roads, s.t), file, 'optimum has a detour above t')
+  check(close(networkLength(points, s.optimum.roads), s.optimum.length), file, 'optimum: length differs')
+  const g = greedySpanner(points, s.t)
+  check(sameRoads(s.greedy.roads, g.roads), file, 'greedy network differs')
+  check(close(g.length, s.greedy.length), file, 'greedy length differs')
+  check(s.optimum.length <= s.greedy.length * (1 + 1e-9), file, 'greedy network shorter than the optimum')
+  checkTree(file, points, s.mst.roads, s.mst.length, 'tree')
+  check(close(kruskal(points).length, s.mst.length), file, 'tree length differs')
+  check(close(dilation(points, s.mst.roads), s.mst.detour), file, "tree's largest detour differs")
+  check(s.mst.detour > s.t, file, 'the tree is valid')
+  const name = file.replace(/\.json$/, '')
+  return {
+    id: `roads/spanner/${name}`,
+    collection: 'roads/spanner',
+    name,
+    number: parseLevelName('roads/spanner', name).number,
+    source: rel,
+    bounds: roundedBounds(points),
+    villages: s.villages,
+    castles: s.castles,
+    t: s.t,
+    optimum: s.optimum,
+    greedy: s.greedy,
+    mst: s.mst,
+    method: s.method,
+  }
 }
 
 const angleAt = (at: Vec2, a: Vec2, b: Vec2) => {
@@ -127,8 +166,9 @@ function read<T>(dir: string, sub: string, convert: (file: string, rel: string, 
     .sort((a, b) => (a as { number: number }).number - (b as { number: number }).number)
 }
 
-export function convertRoads(dir: string): (RoadsSteinerLevel | RoadsBichromaticLevel)[] {
+export function convertRoads(dir: string): (RoadsSpannerLevel | RoadsSteinerLevel | RoadsBichromaticLevel)[] {
   return [
+    ...(read<Spanner>(dir, 'spanner', spanner) as RoadsSpannerLevel[]),
     ...(read<Steiner>(dir, 'steiner', steiner) as RoadsSteinerLevel[]),
     ...(read<Bichromatic>(dir, 'bichromatic', bichromatic) as RoadsBichromaticLevel[]),
   ]

@@ -1,0 +1,45 @@
+{
+  "name": "ring",
+  "t": 2.0,
+  "villages": [
+    [2.128, 1.037],
+    [0.262, 0.79],
+    [0.725, -1.612],
+    [-1.227, -1.46]
+  ],
+  "castles": [
+    [1.685, -0.708]
+  ],
+  "optimum": {
+    "roads": [
+      [0, 1],
+      [0, 4],
+      [1, 4],
+      [2, 3],
+      [2, 4]
+    ],
+    "length": 9.025321
+  },
+  "greedy": {
+    "roads": [
+      [0, 1],
+      [0, 4],
+      [1, 2],
+      [2, 3],
+      [2, 4]
+    ],
+    "length": 9.405397
+  },
+  "mst": {
+    "roads": [
+      [0, 1],
+      [0, 4],
+      [2, 3],
+      [2, 4]
+    ],
+    "length": 6.959181,
+    "detour": 2.579311
+  },
+  "seed": 10000705,
+  "method": "exact: CP-SAT (OR-Tools), a route within its budget per pair of places (scripts/roads/spanner.py)"
+}

@@ -1,0 +1,56 @@
+{
+  "id": "roads/spanner/2-bucht",
+  "collection": "roads/spanner",
+  "name": "2-bucht",
+  "number": 2,
+  "source": "levels/roads/spanner/2-bucht.json",
+  "bounds": { "minX": -2.434, "minY": -1.576, "maxX": 0.947, "maxY": 1.723 },
+  "villages": [
+    [-2.434, -1.576],
+    [-1.018, 0.652],
+    [0.947, -0.949],
+    [0.726, 1.433],
+    [-1.096, 1.723]
+  ],
+  "castles": [
+    [-2.013, 1.016]
+  ],
+  "t": 1.7,
+  "optimum": {
+    "roads": [
+      [0, 1],
+      [1, 2],
+      [1, 4],
+      [1, 5],
+      [2, 3],
+      [3, 4],
+      [4, 5]
+    ],
+    "length": 12.702934
+  },
+  "greedy": {
+    "roads": [
+      [0, 2],
+      [0, 5],
+      [1, 2],
+      [1, 4],
+      [1, 5],
+      [2, 3],
+      [3, 4],
+      [4, 5]
+    ],
+    "length": 16.127654
+  },
+  "mst": {
+    "roads": [
+      [0, 5],
+      [1, 4],
+      [1, 5],
+      [2, 3],
+      [3, 4]
+    ],
+    "length": 8.99646,
+    "detour": 2.616279
+  },
+  "method": "exact: CP-SAT (OR-Tools), a route within its budget per pair of places (scripts/roads/spanner.py)"
+}

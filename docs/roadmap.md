@@ -410,10 +410,28 @@ screen with its demos, the 90 s timeout, the staff menu with PIN and the key tes
 - A new set (e.g. "Umwege" in "Straßenbau") needs only a board key and a board title in its game's
   `boards.ts` to be recorded and shown everywhere.
 
+## Umwege (Kevin, 2026-12-14)
+
+"Straßenbau" gets back the t-spanner game of the Unity version as a new set "Umwege", and four tiers:
+"Leicht" = "Von Ort zu Ort", "Mittel" = "Umwege", "Knifflig" = "Kreuzungen", "Schwer" = "Zwei Sorten"
+(agreed by Kevin 2026-12-14; the tier names and the order are proposed). Branch `claude/zen-euler-2febve`.
+
+- Tiers in shared code: a fourth tier "Knifflig" between "Mittel" and "Schwer"; each game declares its
+  tiers (`GAME_TIERS`). — shared code done 2026-12-14; "Straßenbau" moves to four tiers with the set.
+- Six maps (5 to 13 places, t = 2, 1.7, 1.5) with exact optima (CP-SAT, `scripts/roads/spanner.py`), the
+  greedy network and the minimum spanning tree in the level JSON; core `spanner.ts` (detours, validity,
+  greedy). — done 2026-12-14.
+- Play: the controls of "Von Ort zu Ort", the length and the largest detour in the header, the worst pair
+  on the map, any pair's route on hover or long press; stars (valid, at most as long as the computer,
+  optimal); hints; a leaderboard per map.
+- "Mensch gegen Maschine": the greedy computer, which can be beaten.
+- "Was steckt dahinter?": the greedy t-spanner step by step, the best network, the theory view with the
+  detours of all pairs.
+- "So geht's": a tree, a long detour lights up, one new road fixes it.
+- If time permits: a greedy demo in the attract rotation.
+
 ## Phase 8: after the open house (backlog)
 
-- "Straßenbau": t-spanner as "Umwege" (tap two villages to see the route and its detour factor). (The
-  Steiner trees came in Phase 6 as the set "Kreuzungen".)
 - "Faire Teilung" (ham sandwich): two kinds of items with live counters and a line moved by two handles;
   three kinds with swaps as an expert mode; the dual view on demand.
 - Dots & Polygons: port the rules from branch `MultiThreadedalfabeta` of `kbuchin/ruler` (see legacy

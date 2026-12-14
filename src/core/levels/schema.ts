@@ -20,6 +20,7 @@ export type Collection =
   | 'convex-hull'
   | 'voronoi'
   | 'lawn-mowing'
+  | 'roads/spanner'
   | 'roads/steiner'
   | 'roads/bichromatic'
 
@@ -32,6 +33,7 @@ export const COLLECTIONS: readonly Collection[] = [
   'convex-hull',
   'voronoi',
   'lawn-mowing',
+  'roads/spanner',
   'roads/steiner',
   'roads/bichromatic',
 ]
@@ -46,6 +48,7 @@ export const LEVEL_SIZE: Record<Collection, number> = {
   'convex-hull': 6,
   voronoi: 16,
   'lawn-mowing': 1,
+  'roads/spanner': 6,
   'roads/steiner': 6,
   'roads/bichromatic': 6,
 }
@@ -162,6 +165,27 @@ export interface RoadsNetwork {
 }
 
 /**
+ * "Umwege" (the geometric t-spanner: for every two places the route along the roads is at most t times their
+ * straight-line distance), from `levels/roads/spanner/`, made for this edition (the Unity version's spanner
+ * maps are maps of "Von Ort zu Ort"). Same units as the Kings Taxes levels; castles only look different.
+ */
+export interface RoadsSpannerLevel extends LevelBase {
+  collection: 'roads/spanner'
+  villages: Vec2[]
+  castles: Vec2[]
+  /** The largest detour allowed: route along the roads / straight line. */
+  t: number
+  /** The shortest valid network, computed offline (exact). */
+  optimum: RoadsNetwork
+  /** The greedy t-spanner (the computer of "Mensch gegen Maschine"). */
+  greedy: RoadsNetwork
+  /** The shortest network without the rule (a minimum spanning tree) and its largest detour. */
+  mst: RoadsNetwork & { detour: number }
+  /** How the optimum was computed. */
+  method: string
+}
+
+/**
  * "Kreuzungen" ("Straßenbau" with junctions: the Euclidean Steiner tree), from `levels/roads/steiner/`, made
  * for this edition. Same units as the Kings Taxes levels (about 6 × 4); castles only look different.
  */
@@ -201,6 +225,7 @@ export type Level =
   | ConvexHullLevel
   | VoronoiLevel
   | LawnMowingLevel
+  | RoadsSpannerLevel
   | RoadsSteinerLevel
   | RoadsBichromaticLevel
 

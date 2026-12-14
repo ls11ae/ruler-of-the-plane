@@ -1,0 +1,60 @@
+{
+  "id": "roads/spanner/3-huegel",
+  "collection": "roads/spanner",
+  "name": "3-huegel",
+  "number": 3,
+  "source": "levels/roads/spanner/3-huegel.json",
+  "bounds": { "minX": -2.538, "minY": -1.416, "maxX": 2.02, "maxY": 1.44 },
+  "villages": [
+    [1.197, -0.658],
+    [0.534, -1.321],
+    [-2.538, 0.065],
+    [2.02, 0.666],
+    [1.084, 0.61],
+    [1.533, 1.44]
+  ],
+  "castles": [
+    [1.837, -1.416]
+  ],
+  "t": 1.5,
+  "optimum": {
+    "roads": [
+      [0, 1],
+      [0, 2],
+      [0, 3],
+      [0, 4],
+      [0, 6],
+      [3, 4],
+      [3, 5],
+      [4, 5]
+    ],
+    "length": 11.361778
+  },
+  "greedy": {
+    "roads": [
+      [0, 1],
+      [0, 4],
+      [0, 6],
+      [1, 2],
+      [2, 4],
+      [3, 4],
+      [3, 5],
+      [3, 6],
+      [4, 5]
+    ],
+    "length": 15.121491
+  },
+  "mst": {
+    "roads": [
+      [0, 1],
+      [0, 4],
+      [0, 6],
+      [1, 2],
+      [3, 4],
+      [3, 5]
+    ],
+    "length": 8.425027,
+    "detour": 1.96271
+  },
+  "method": "exact: CP-SAT (OR-Tools), a route within its budget per pair of places (scripts/roads/spanner.py)"
+}

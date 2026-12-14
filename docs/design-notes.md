@@ -1547,3 +1547,48 @@ menu and the key test. The code is a re-implementation (no files copied).
   opened, so a later release can add an option. Alternatives: a second Chrome with a copy of the profile
   (two profiles never see each other's lists); the Window Management API (asks for a permission, which
   the stand's Chrome denies); a `.cmd` in the package (untested on Windows, and a fixed port).
+
+### Umwege (2026-12-14)
+
+Kevin decided on 2026-12-14 that "Straßenbau" gets back the t-spanner game of the Unity version (Kings
+Taxes, Spanner) as a new set "Umwege" (English "Detours"), and that the game gets four tiers instead of
+three. The other games keep their three tiers.
+
+- **2026-12-14 (agreed by Kevin 2026-12-14; names and order proposed) Four tiers in "Straßenbau".**
+  "Leicht" = "Von Ort zu Ort" (minimum spanning tree), "Mittel" = "Umwege" (new), "Knifflig" (English
+  "Tricky") = "Kreuzungen" (Steiner tree), "Schwer" = "Zwei Sorten". The tier names and the order are
+  proposed: Kevin may swap "Umwege" and "Kreuzungen". "Umwege" comes first because its rule needs no new
+  control (roads between places as in "Von Ort zu Ort"), while "Kreuzungen" adds junctions that are dragged.
+- **2026-12-14 A fourth tier in shared code; each game declares its tiers.** `src/core/tiers.ts` orders
+  all four tiers ("easy", "medium", "tricky", "hard") and keeps `THREE_TIERS` for the games that have
+  three; `nextTier` and `tierPosition` take the game's own tiers. The games declare their tiers in
+  `GAME_TIERS` in the game registry, where the shell reads them without loading a game's code (the staff
+  menu's "Schwierigkeit beim Start" shows each game's tiers, and the suggested tier is one of them; a
+  stored tier a game does not have is ignored). The tier screen gets a column per tier and a bar per tier
+  in its difficulty mark. Alternatives: "Knifflig" in every game (empty tiers on three screens); the set
+  names as tiers in "Straßenbau" only (the staff menu, the tier memory and the picker would need a case
+  of their own).
+- **2026-12-14 Six generated maps; the Unity point sets are not used.** The Unity version's spanner maps
+  do not fit (`python3 scripts/roads/spanner.py unity` prints why): `ktLevel1_1.5` has 4 places and a
+  valid minimum spanning tree, `ktLevel2_1.7` (9 places) is map 5 of "Von Ort zu Ort" already and its
+  greedy network is the optimum, `ktLevel3_2` has 16 places and a pair exactly at t (grid points), and
+  `ktLevel4_1.5` has 26. `scripts/roads/spanner.py` draws seeded random maps of 5, 6, 7, 9, 11 and 13
+  places (t = 2, 1.7, 1.5, 2, 1.7, 1.5: Unity's values, larger maps with smaller t), places at least 0.9
+  apart, and keeps a map when the minimum spanning tree's largest detour is at least 1.25 t (here 2.6 to
+  3.9 times), the optimum is no tree (so no tree will do), the greedy network is at least 3 % longer than
+  the optimum (here 3.8 to 37 %), no road of the optimum, the greedy network or the tree passes within 0.3
+  of another place, and no pair of the optimum or the greedy network has a detour within 0.2 % of t (so
+  rounding cannot decide validity). The optimum is exact by CP-SAT (OR-Tools): a binary per road, and per
+  pair of places a path of flow 1 from one to the other whose length (rounded up) stays within t times
+  their distance (rounded down), using only roads that can lie on such a route (a road ab can when
+  |ua| + |ab| + |bv| ≤ t·|uv|); the result is re-checked exactly, and on maps of at most six places
+  against brute force (also in the unit tests). All six maps take 3 s. The level JSON stores t, the
+  optimum, the greedy network and the minimum spanning tree with its largest detour; the import checks
+  them all and recomputes the greedy network in TypeScript (`src/core/games/roads/spanner.ts`).
+  Alternatives: Unity's maps (above); an ILP over all paths (far more variables).
+- **2026-12-14 Validity and the shown detour agree.** A detour counts as at most t up to a relative 1e-9
+  (floating point only), the same in the generator and the game. The game shows detours rounded up to
+  hundredths, so a largest detour shown as "1,5" is valid at t = 1.5 and one just above t never reads as
+  t. Network lengths are compared as in "Von Ort zu Ort": equal up to the rounding of the coordinates,
+  and up to 0.5 % longer than the optimum counts as optimal (`NEAR_OPTIMAL`), which also covers two
+  near-equal valid networks (the "+0,1 %" bug of map 6 of "Von Ort zu Ort").

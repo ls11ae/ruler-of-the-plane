@@ -38,6 +38,7 @@ const NAME_PATTERNS: Record<Collection, RegExp> = {
   'convex-hull': /^hullLevel(\d+)$/,
   voronoi: /^map(\d+)-[a-z-]+$/,
   'lawn-mowing': /^lawn(\d+)$/,
+  'roads/spanner': /^(\d+)-[a-z]+$/,
   'roads/steiner': /^(\d+)-[a-z]+$/,
   'roads/bichromatic': /^(\d+)-[a-z]+$/,
 }
@@ -197,6 +198,7 @@ function fromIpe(src: Source, xml: string, param: number | undefined): Level {
     }
     case 'lawn-mowing':
       throw new Error('lawns are pyutils27 JSON, converted by convertLawns')
+    case 'roads/spanner':
     case 'roads/steiner':
     case 'roads/bichromatic':
       throw new Error('the bonus maps of Straßenbau are JSON, converted by convertRoads')

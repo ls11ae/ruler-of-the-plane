@@ -1,0 +1,49 @@
+{
+  "id": "roads/spanner/1-ring",
+  "collection": "roads/spanner",
+  "name": "1-ring",
+  "number": 1,
+  "source": "levels/roads/spanner/1-ring.json",
+  "bounds": { "minX": -1.227, "minY": -1.612, "maxX": 2.128, "maxY": 1.037 },
+  "villages": [
+    [2.128, 1.037],
+    [0.262, 0.79],
+    [0.725, -1.612],
+    [-1.227, -1.46]
+  ],
+  "castles": [
+    [1.685, -0.708]
+  ],
+  "t": 2,
+  "optimum": {
+    "roads": [
+      [0, 1],
+      [0, 4],
+      [1, 4],
+      [2, 3],
+      [2, 4]
+    ],
+    "length": 9.025321
+  },
+  "greedy": {
+    "roads": [
+      [0, 1],
+      [0, 4],
+      [1, 2],
+      [2, 3],
+      [2, 4]
+    ],
+    "length": 9.405397
+  },
+  "mst": {
+    "roads": [
+      [0, 1],
+      [0, 4],
+      [2, 3],
+      [2, 4]
+    ],
+    "length": 6.959181,
+    "detour": 2.579311
+  },
+  "method": "exact: CP-SAT (OR-Tools), a route within its budget per pair of places (scripts/roads/spanner.py)"
+}

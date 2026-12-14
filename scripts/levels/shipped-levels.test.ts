@@ -44,6 +44,7 @@ describe('shipped levels (public/levels)', () => {
       'convex-hull': 3,
       voronoi: 3,
       'lawn-mowing': 7,
+      'roads/spanner': 6,
       'roads/steiner': 6,
       'roads/bichromatic': 6,
     })

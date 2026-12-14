@@ -64,6 +64,14 @@
       "lawn-mowing/smr_882k_481_3s3",
       "lawn-mowing/example"
     ],
+    "roads/spanner": [
+      "roads/spanner/1-ring",
+      "roads/spanner/2-bucht",
+      "roads/spanner/3-huegel",
+      "roads/spanner/4-tal",
+      "roads/spanner/5-seen",
+      "roads/spanner/6-reich"
+    ],
     "roads/steiner": [
       "roads/steiner/1-gabel",
       "roads/steiner/2-viereck",
