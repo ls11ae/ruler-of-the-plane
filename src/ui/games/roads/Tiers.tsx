@@ -1,5 +1,5 @@
 import { LEVEL_IDS, SET_OF_TIER, setOf, TIER_LEVELS } from '../../../core/games/roads/levels'
-import { firstOpen, THREE_TIERS, tierStars } from '../../../core/tiers'
+import { firstOpen, TIERS, tierStars } from '../../../core/tiers'
 import { TierScreen } from '../../components/TierScreen'
 import { useSuggestedTier } from '../../shell/tiers'
 import { HowToAnimation } from './HowToAnimation'
@@ -7,8 +7,8 @@ import type { RoadsTexts } from './i18n.de'
 import { useProgress } from './store'
 
 /**
- * The first screen of "Straßenbau": the rules of the first set, and the three sets as tiers ("Von Ort
- * zu Ort", "Kreuzungen", "Zwei Sorten"). A tier starts at its first map without stars.
+ * The first screen of "Straßenbau": the rules of the first set, and the four sets as tiers ("Von Ort
+ * zu Ort", "Umwege", "Kreuzungen", "Zwei Sorten"). A tier starts at its first map without stars.
  */
 export function RoadsTiers({ t, onStart }: { t: RoadsTexts; onStart: () => void }) {
   const progress = useProgress()
@@ -26,7 +26,7 @@ export function RoadsTiers({ t, onStart }: { t: RoadsTexts; onStart: () => void 
     <TierScreen
       title={t.title}
       rules={{ lines: t.howTo, animation: <HowToAnimation label={t.howToAnimation} done={t.optimal} /> }}
-      choices={THREE_TIERS.map((tier) => ({
+      choices={TIERS.map((tier) => ({
         tier,
         name: t.sets[SET_OF_TIER[tier]],
         teaser: t.tierTeasers[tier],

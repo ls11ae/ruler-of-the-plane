@@ -10,14 +10,14 @@ import { drag } from './roads-helpers'
 
 freshDevice()
 
-const TIERS = ['Leicht', 'Mittel', 'Schwer'] as const
-type TierName = (typeof TIERS)[number]
+type TierName = 'Leicht' | 'Mittel' | 'Knifflig' | 'Schwer'
 
 /**
  * What the game shows once a tier has started on the tier screen: its first level (the header names
- * it) and, for "Kreuzungen" and "Zwei Sorten", the "So geht's" of their new rules first.
+ * it) and, for "Umwege", "Kreuzungen" and "Zwei Sorten", the "So geht's" of their new rules first. Only
+ * "Straßenbau" has the fourth tier "Knifflig".
  */
-const STARTS: Record<string, Record<TierName, { header: string; howTo?: RegExp }>> = {
+const STARTS: Record<string, Partial<Record<TierName, { header: string; howTo?: RegExp }>>> = {
   'art-gallery': {
     Leicht: { header: 'Leicht 1 von 4 · Ziel: 2 Fackeln' },
     Mittel: { header: 'Mittel 1 von 5 · Ziel: 8 Fackeln' },
@@ -40,9 +40,39 @@ const STARTS: Record<string, Record<TierName, { header: string; howTo?: RegExp }
   },
   roads: {
     Leicht: { header: 'Karte 1 von 8' },
-    Mittel: { header: 'Kreuzungen 1 von 6', howTo: /Jetzt darfst du Kreuzungen bauen/ },
+    Mittel: { header: 'Umwege 1 von 6', howTo: /Jetzt soll niemand große Umwege fahren/ },
+    Knifflig: { header: 'Kreuzungen 1 von 6', howTo: /Jetzt darfst du Kreuzungen bauen/ },
     Schwer: { header: 'Zwei Sorten 1 von 6', howTo: /Burgen und Dörfer/ },
   },
+}
+
+/**
+ * The tier cards fit the screen: inside its width and not overlapping; on a laptop all of them (side by
+ * side) without scrolling, on a phone below each other.
+ */
+async function expectCardsFit(page: Page) {
+  const cards = page.getByTestId('tier-screen').locator('[data-tier]')
+  const view = page.viewportSize()!
+  const boxes = await cards.evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect()
+      return { x: r.x, y: r.y, w: r.width, h: r.height, scroll: el.scrollWidth - el.clientWidth }
+    }),
+  )
+  expect(boxes.length).toBeGreaterThanOrEqual(3)
+  for (const [i, b] of boxes.entries()) {
+    expect(b.x, `card ${i} left`).toBeGreaterThanOrEqual(0)
+    expect(b.x + b.w, `card ${i} right`).toBeLessThanOrEqual(view.width)
+    // Nothing inside a card is cut off at its sides.
+    expect(b.scroll, `card ${i} overflows`).toBeLessThanOrEqual(0)
+    if (view.width > 720) expect(b.y + b.h, `card ${i} bottom`).toBeLessThanOrEqual(view.height)
+    for (const c of boxes.slice(i + 1)) {
+      const overlap =
+        Math.min(b.x + b.w, c.x + c.w) - Math.max(b.x, c.x) > 1 &&
+        Math.min(b.y + b.h, c.y + c.h) - Math.max(b.y, c.y) > 1
+      expect(overlap, `cards overlap`).toBe(false)
+    }
+  }
 }
 
 /** Back to the start map and into the game again: the tier screen. */
@@ -54,21 +84,25 @@ async function reopen(page: Page, game: keyof typeof shell.places) {
 
 for (const [game, starts] of Object.entries(STARTS)) {
   test(`${game}: the tier screen starts each tier`, async ({ page, phone }, testInfo) => {
+    const names = Object.keys(starts) as TierName[]
     await page.goto(`./#/play/${game}`)
     const tiers = page.getByTestId('tier-screen')
-    for (const tier of TIERS)
+    for (const tier of names)
       await expect(tiers.getByRole('button', { name: new RegExp(`^${tier}`) })).toBeVisible()
+    if (!names.includes('Knifflig'))
+      await expect(tiers.getByRole('button', { name: /^Knifflig/ })).toHaveCount(0)
+    await expectCardsFit(page)
     // A fresh device: nothing to continue, no tier marked.
     await expect(tiers.getByRole('button', { name: /^Weiterspielen/ })).toHaveCount(0)
     await expect(tiers.getByText('zuletzt gespielt')).toHaveCount(0)
     if (!phone) await expectHeaderLaidOut(page)
     await shot(page, testInfo, `tiers-${game}`)
-    for (const tier of TIERS) {
+    for (const tier of names) {
       // Through the start map: the same address again would not open the game anew.
       await page.goto('./#/')
       await page.goto(`./#/play/${game}`)
       await chooseTier(page, tier)
-      const { header, howTo } = starts[tier]
+      const { header, howTo } = starts[tier]!
       if (howTo) {
         const dialog = page.getByRole('dialog', { name: "So geht's" })
         await expect(dialog.getByText(howTo)).toBeVisible()
@@ -93,15 +127,15 @@ test('"Weiterspielen", the tier played last, the kiosk reset and the staff sugge
   test.skip(phone, 'one project is enough for the stored state')
   await page.clock.install()
   await page.goto('./#/play/roads')
-  await chooseTier(page, 'Mittel')
+  await chooseTier(page, 'Knifflig')
   await page.getByRole('dialog', { name: "So geht's" }).getByRole('button', { name: "Los geht's!" }).click()
   await expect(page.locator('header')).toContainText('Kreuzungen 1 von 6')
 
-  // Back on the tier screen: "Mittel" is marked, "Weiterspielen" returns to the same map.
+  // Back on the tier screen: "Knifflig" is marked, "Weiterspielen" returns to the same map.
   await reopen(page, 'roads')
   const tiers = page.getByTestId('tier-screen')
-  await expect(tiers.getByRole('button', { name: /^Mittel/ })).toHaveAttribute('aria-current', 'true')
-  await expect(tiers.getByRole('button', { name: /^Mittel/ })).toContainText('zuletzt gespielt')
+  await expect(tiers.getByRole('button', { name: /^Knifflig/ })).toHaveAttribute('aria-current', 'true')
+  await expect(tiers.getByRole('button', { name: /^Knifflig/ })).toContainText('zuletzt gespielt')
   await shot(page, testInfo, 'tiers-roads-played')
   await tiers.getByRole('button', { name: 'Weiterspielen: Kreuzungen, Karte 1' }).click()
   await expect(page.locator('header')).toContainText('Kreuzungen 1 von 6')
@@ -109,15 +143,18 @@ test('"Weiterspielen", the tier played last, the kiosk reset and the staff sugge
   // The staff suggests "Schwer" for "Straßenbau" (Ctrl+Shift+S; no PIN in the test build).
   await page.keyboard.press('Control+Shift+KeyS')
   const menu = page.getByRole('dialog', { name: 'Personalmenü' })
-  await menu
-    .getByRole('group', { name: 'Schwierigkeit beim Start: Straßenbau' })
-    .getByRole('button', { name: 'Schwer' })
-    .click()
+  // Each game offers only its own tiers: "Knifflig" only for "Straßenbau".
+  const roadsTiers = menu.getByRole('group', { name: 'Schwierigkeit beim Start: Straßenbau' })
+  await expect(roadsTiers.getByRole('button')).toHaveText(['Leicht', 'Mittel', 'Knifflig', 'Schwer'])
+  await expect(
+    menu.getByRole('group', { name: 'Schwierigkeit beim Start: Licht ins Verlies' }).getByRole('button'),
+  ).toHaveText(['Leicht', 'Mittel', 'Schwer'])
+  await roadsTiers.getByRole('button', { name: 'Schwer' }).click()
   await menu.getByRole('button', { name: 'Schließen', exact: true }).last().click()
 
   // The tier played here wins over the suggestion.
   await reopen(page, 'roads')
-  await expect(tiers.getByRole('button', { name: /^Mittel/ })).toContainText('zuletzt gespielt')
+  await expect(tiers.getByRole('button', { name: /^Knifflig/ })).toContainText('zuletzt gespielt')
   await expect(tiers.getByText('empfohlen')).toHaveCount(0)
 
   // Kiosk mode starts on the attract screen and hands the booth to the next visitor: no tier played,
@@ -154,7 +191,8 @@ test('after the last map of "Leicht", the result offers "Mittel"', async ({ page
   // The picker's sections are the tiers, in the same order.
   await expect(picker.getByRole('heading', { level: 3 })).toHaveText([
     'Leicht · Von Ort zu Ort',
-    'Mittel · Kreuzungen',
+    'Mittel · Umwege',
+    'Knifflig · Kreuzungen',
     'Schwer · Zwei Sorten',
   ])
   await picker.getByRole('button', { name: 'Von Ort zu Ort: Karte 8' }).click()
@@ -167,6 +205,16 @@ test('after the last map of "Leicht", the result offers "Mittel"', async ({ page
   await shot(page, testInfo, 'tiers-next')
   await next.click()
   await expect(
-    page.getByRole('dialog', { name: "So geht's" }).getByText(/Jetzt darfst du Kreuzungen bauen/),
+    page.getByRole('dialog', { name: "So geht's" }).getByText(/Jetzt soll niemand große Umwege fahren/),
   ).toBeVisible()
+})
+
+test('the four tier cards of "Straßenbau" fit a 1366 × 768 laptop', async ({ page, phone }, testInfo) => {
+  test.skip(phone, 'a laptop size')
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./#/play/roads')
+  await expect(page.getByTestId('tier-screen').locator('[data-tier]')).toHaveCount(4)
+  await expectCardsFit(page)
+  await expectHeaderLaidOut(page)
+  await shot(page, testInfo, 'tiers-roads-1366')
 })

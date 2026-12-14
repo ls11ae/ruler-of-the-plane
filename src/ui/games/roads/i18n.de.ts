@@ -1,8 +1,11 @@
 import type { JunctionHint } from '../../../core/games/roads/junctions'
 import type { Hint } from '../../../core/games/roads/mst'
 import type { PlaneHint } from '../../../core/games/roads/plane'
+import type { SpannerHint } from '../../../core/games/roads/spanner'
 
 const km = (units: number) => `${units.toFixed(1).replace('.', ',')} km`
+/** A detour factor as shown (already rounded up to hundredths): "2,58×", "2×". */
+const times = (factor: number) => `${String(factor).replace('.', ',')}×`
 
 /** Texts of "Straßenbau" (German; the source of the dictionary type). */
 export const de = {
@@ -11,6 +14,7 @@ export const de = {
   setSubtitle: (set: string, i: number, n: number, places: number) => `${set} ${i} von ${n} · ${places} Orte`,
   randomSubtitle: (villages: number, seed: number) => `Zufallsdörfer · ${villages} Orte · Nr. ${seed}`,
   km,
+  times,
   length: (units: number) => `Länge: ${km(units)}`,
   over: (percent: string) => `+${percent.replace('.', ',')} % über dem Optimum`,
   optimal: 'Optimal!',
@@ -71,15 +75,88 @@ export const de = {
   /** The tier screen: one sentence per tier (the set's name stands above it). */
   tierTeasers: {
     easy: 'Verbinde alle Orte mit möglichst wenig Straße.',
-    medium: 'Straßen dürfen sich verzweigen: Wo lohnt sich eine Kreuzung?',
+    medium: 'Kein Weg zwischen zwei Orten darf ein zu großer Umweg sein.',
+    tricky: 'Straßen dürfen sich verzweigen: Wo lohnt sich eine Kreuzung?',
     hard: 'Selbst die Forschung weiß noch nicht, wie nah ein Computer dem besten Netz immer kommt.',
   },
   resume: (set: string, i: number) => `${set}, Karte ${i}`,
-  /** The three sets of maps (the picker's sections). */
+  /** The four sets of maps (the picker's sections). */
   sets: {
     mst: 'Von Ort zu Ort',
+    spanner: 'Umwege',
     steiner: 'Kreuzungen',
     bichromatic: 'Zwei Sorten',
+  },
+  /** "Umwege": no route between two places may be more than t times the straight line (t-spanner). */
+  spanner: {
+    /** After the subtitle: the map's t. */
+    limit: (t: string) => `Umweg bis ${t}`,
+    start: (t: string) => `Verbinde alle Orte – Umwege höchstens ${t}`,
+    worst: (factor: string, t: string) => `Größter Umweg: ${factor} – erlaubt ${t}`,
+    allOk: (t: string) => `Alle Umwege höchstens ${t}`,
+    /** Valid, but not the shortest: how much longer than the optimum (short: "Fertig" stands beside it). */
+    allOkOver: (t: string, percent: string) => `Alle Umwege höchstens ${t} · +${percent.replace('.', ',')} %`,
+    noRoute: 'keine Verbindung',
+    finish: 'Fertig',
+    hintMouse:
+      'Von Ort zu Ort ziehen: Straße bauen · Straße anklicken: abreißen · Maus auf einen Ort: seine Umwege',
+    hintTouch:
+      'Zwei Orte nacheinander antippen oder ziehen: Straße bauen · Straße antippen: abreißen · Ort lange drücken: seine Umwege',
+    hints: {
+      build: 'Bau die Straße mit dem Plus: Sie verbindet zwei getrennte Teile.',
+      detour: 'Bau die Straße mit dem Plus: Sie verkürzt den markierten Umweg.',
+      remove: 'Die Straße mit dem Kreuz kann weg: Auch ohne sie ist kein Umweg zu groß.',
+      notOptimal: 'Die Straße mit dem Kreuz gehört nicht zum kürzesten Netz.',
+    } satisfies Record<NonNullable<SpannerHint>['kind'], string>,
+    howTo: [
+      'Jetzt soll niemand große Umwege fahren: Der Weg über die Straßen zwischen zwei Orten darf nur wenig länger sein als die Luftlinie. Wie viel, steht oben, etwa „Umweg bis 2×“.',
+      'Bau Straßen wie bei „Von Ort zu Ort“. Der größte Umweg ist rot markiert; zeig auf einen Ort (oder drück lange darauf), um seine Umwege zu sehen.',
+      'Ist kein Umweg zu groß, drück „Fertig“ – oder spar vorher noch Straße. Schlägst du den Computer?',
+    ],
+    howToAnimation:
+      'Ein Straßennetz ohne Ring: Zwischen zwei Nachbarn ist der Weg viel zu lang, bis eine neue Straße sie verbindet',
+    /** "Mensch gegen Maschine" on the result: the greedy computer's network against the player's. */
+    versus: {
+      human: (computer: string, you: string) => `Der Computer baut gierig ${computer} – du nur ${you}!`,
+      draw: (computer: string, you: string) =>
+        `Der Computer baut gierig ${computer} – du ${you}: Gleichstand!`,
+      machine: (computer: string, you: string) =>
+        `Der Computer baut gierig ${computer} – du ${you}. Das geht noch kürzer!`,
+    },
+    explanation: (detour: string, t: string) => [
+      `Ohne die Regel hat das kürzeste Netz hier Umwege bis ${detour}.`,
+      `Der Computer baut gierig: die Straßen der Länge nach, jede nur, wenn der Weg über die schon gebauten zu lang ist – so bleibt jeder Umweg höchstens ${t}, doch das kürzeste solche Netz zu finden ist NP-schwer (für diese kleinen Karten hat der Computer vorab alles durchprobiert).`,
+      'Unser Lehrstuhl arbeitet an geometrischen Spanngraphen.',
+    ],
+    animation:
+      'Der gierige Computer prüft die Straßen der Länge nach und baut eine nur, wenn der Weg über die gebauten zu lang ist; dann erscheint das kürzeste Netz',
+    /** A decision of the greedy computer: the road's length, the detour without it, built or not. */
+    step: (length: string, detour: string, taken: boolean) =>
+      taken ? `${length}: Umweg ${detour} – gebaut` : `${length}: Umweg nur ${detour} – nicht nötig`,
+    stepNone: (length: string) => `${length}: noch keine Verbindung – gebaut`,
+    greedyDone: (length: string) => `Gierig: ${length}`,
+    bestDone: (greedy: string, best: string) => `Gierig: ${greedy} · am kürzesten: ${best}`,
+    theory: {
+      name: 'Straßennetze, in denen kein Umweg größer als t ist, heißen geometrische Spanngraphen (t-Spanner).',
+      greedy:
+        'Gierig: Nimm die Straßen der Länge nach. Bau eine nur, wenn der Weg über die schon gebauten mehr als t-mal so lang ist wie sie.',
+      done: (length: string) => `Fertig: Das gierige Netz ist ${length} lang.`,
+      bound:
+        'In der Ebene ist das gierige Netz nie mehr als einen festen Faktor länger als das kürzeste erlaubte (für ein festes t) – nur meist eben nicht das kürzeste.',
+      hard: 'Das kürzeste erlaubte Netz zu finden ist NP-schwer. Für diese kleinen Karten hat der Computer vorab alle Möglichkeiten geschickt durchsucht.',
+      chair: 'Unser Lehrstuhl arbeitet an geometrischen Spanngraphen.',
+      chart: 'Die Umwege aller Paare, der Größe nach',
+      mine: 'Dein Netz',
+      greedyNet: 'Gierig',
+      best: 'Am kürzesten',
+      tree: 'Ohne Regel',
+      /** Below a network's bars. */
+      chartCaption: (name: string, length: string, largest: string) => `${name} · ${length} · bis ${largest}`,
+      /** The chart for screen readers. */
+      chartLabel: (name: string, length: string, largest: string) =>
+        `${name}: ${length} lang, größter Umweg ${largest}`,
+      limit: (t: string) => `erlaubt: ${t}`,
+    },
   },
   /** "Kreuzungen": roads may branch at junctions (Steiner tree). */
   steiner: {

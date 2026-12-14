@@ -1,6 +1,7 @@
 import type { RoadsTexts } from './i18n.de'
 
 const km = (units: number) => `${units.toFixed(1)} km`
+const times = (factor: number) => `${factor}×`
 
 /** Texts of "Straßenbau" in English ("Road Works"). */
 export const en: RoadsTexts = {
@@ -10,6 +11,7 @@ export const en: RoadsTexts = {
     `${set} ${i} of ${n} · ${places} places`,
   randomSubtitle: (villages: number, seed: number) => `Random villages · ${villages} places · no. ${seed}`,
   km,
+  times,
   length: (units: number) => `Length: ${km(units)}`,
   over: (percent: string) => `+${percent} % above the optimum`,
   optimal: 'Optimal!',
@@ -70,14 +72,80 @@ export const en: RoadsTexts = {
   /** The tier screen: one sentence per tier (the set's name stands above it). */
   tierTeasers: {
     easy: 'Connect every place with as little road as possible.',
-    medium: 'Roads may branch: where does a junction pay off?',
+    medium: 'No route between two places may be too big a detour.',
+    tricky: 'Roads may branch: where does a junction pay off?',
     hard: 'Even researchers do not know yet how close a computer can always get to the best network.',
   },
   resume: (set: string, i: number) => `${set}, map ${i}`,
   sets: {
     mst: 'Place to place',
+    spanner: 'Detours',
     steiner: 'Junctions',
     bichromatic: 'Two kinds',
+  },
+  spanner: {
+    limit: (t: string) => `detours up to ${t}`,
+    start: (t: string) => `Connect all places – detours at most ${t}`,
+    worst: (factor: string, t: string) => `Largest detour: ${factor} – allowed ${t}`,
+    allOk: (t: string) => `All detours at most ${t}`,
+    allOkOver: (t: string, percent: string) => `All detours at most ${t} · +${percent} %`,
+    noRoute: 'no connection',
+    finish: 'Done',
+    hintMouse:
+      'Drag from place to place: build a road · Click a road: remove it · Point at a place: its detours',
+    hintTouch:
+      'Tap two places one after the other, or drag: build a road · Tap a road: remove it · Hold a place: its detours',
+    hints: {
+      build: 'Build the road with the plus: it joins two separate parts.',
+      detour: 'Build the road with the plus: it shortens the marked detour.',
+      remove: 'The road with the cross can go: without it, no detour is too big either.',
+      notOptimal: 'The road with the cross is not part of the shortest network.',
+    },
+    howTo: [
+      'Now nobody should take big detours: the route along the roads between two places may be only a little longer than the straight line. How much is shown at the top, e.g. “detours up to 2×”.',
+      'Build roads as in “Place to place”. The largest detour is marked red; point at a place (or hold it) to see its detours.',
+      'When no detour is too big, press “Done” – or save some road first. Can you beat the computer?',
+    ],
+    howToAnimation:
+      'A road network without a ring: between two neighbours the route is far too long, until a new road joins them',
+    versus: {
+      human: (computer: string, you: string) => `The greedy computer builds ${computer} – you only ${you}!`,
+      draw: (computer: string, you: string) => `The greedy computer builds ${computer} – you ${you}: a draw!`,
+      machine: (computer: string, you: string) =>
+        `The greedy computer builds ${computer} – you ${you}. It can be shorter!`,
+    },
+    explanation: (detour: string, t: string) => [
+      `Without the rule, the shortest network here has detours of up to ${detour}.`,
+      `The computer builds greedily: the roads by length, each only if the route along the roads built so far is too long – so every detour stays at most ${t}, but finding the shortest such network is NP-hard (for these small maps the computer tried everything in advance).`,
+      'Our group works on geometric spanners.',
+    ],
+    animation:
+      'The greedy computer checks the roads by length and builds one only if the route along the built roads is too long; then the shortest network appears',
+    step: (length: string, detour: string, taken: boolean) =>
+      taken ? `${length}: detour ${detour} – built` : `${length}: detour only ${detour} – not needed`,
+    stepNone: (length: string) => `${length}: no connection yet – built`,
+    greedyDone: (length: string) => `Greedy: ${length}`,
+    bestDone: (greedy: string, best: string) => `Greedy: ${greedy} · shortest: ${best}`,
+    theory: {
+      name: 'Road networks in which no detour is larger than t are called geometric spanners (t-spanners).',
+      greedy:
+        'Greedy: take the roads by length. Build one only if the route along the roads built so far is more than t times as long as the road.',
+      done: (length: string) => `Done: the greedy network is ${length} long.`,
+      bound:
+        'In the plane, the greedy network is never more than a fixed factor longer than the shortest allowed one (for a fixed t) – it is just usually not the shortest.',
+      hard: 'Finding the shortest allowed network is NP-hard. For these small maps the computer searched all possibilities cleverly in advance.',
+      chair: 'Our group works on geometric spanners.',
+      chart: 'The detours of all pairs, by size',
+      mine: 'Your network',
+      greedyNet: 'Greedy',
+      best: 'Shortest',
+      tree: 'Without the rule',
+      chartCaption: (name: string, length: string, largest: string) =>
+        `${name} · ${length} · up to ${largest}`,
+      chartLabel: (name: string, length: string, largest: string) =>
+        `${name}: ${length} long, largest detour ${largest}`,
+      limit: (t: string) => `allowed: ${t}`,
+    },
   },
   steiner: {
     hintMouse:

@@ -417,13 +417,14 @@ screen with its demos, the 90 s timeout, the staff menu with PIN and the key tes
 (agreed by Kevin 2026-12-14; the tier names and the order are proposed). Branch `claude/zen-euler-2febve`.
 
 - Tiers in shared code: a fourth tier "Knifflig" between "Mittel" and "Schwer"; each game declares its
-  tiers (`GAME_TIERS`). — shared code done 2026-12-14; "Straßenbau" moves to four tiers with the set.
+  tiers (`GAME_TIERS`); a stored "Mittel" of "Straßenbau" becomes "Knifflig" (settings v3, tier memory
+  v2, progress v3). — done 2026-12-14.
 - Six maps (5 to 13 places, t = 2, 1.7, 1.5) with exact optima (CP-SAT, `scripts/roads/spanner.py`), the
   greedy network and the minimum spanning tree in the level JSON; core `spanner.ts` (detours, validity,
   greedy). — done 2026-12-14.
 - Play: the controls of "Von Ort zu Ort", the length and the largest detour in the header, the worst pair
   on the map, any pair's route on hover or long press; stars (valid, at most as long as the computer,
-  optimal); hints; a leaderboard per map.
+  optimal); hints; a leaderboard per map. — done 2026-12-14 ("Fertig" hands in a valid network).
 - "Mensch gegen Maschine": the greedy computer, which can be beaten.
 - "Was steckt dahinter?": the greedy t-spanner step by step, the best network, the theory view with the
   detours of all pairs.

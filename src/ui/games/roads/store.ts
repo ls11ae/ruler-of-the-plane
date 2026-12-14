@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { RoadsLevelId, RoadsSet } from '../../../core/games/roads/levels'
+import { MST_IDS, SPANNER_IDS, type RoadsLevelId, type RoadsSet } from '../../../core/games/roads/levels'
 import { persistStorage } from '../../shell/storage'
 import { useUi } from '../../shell/ui'
 
@@ -35,15 +35,18 @@ export const useProgress = create<RoadsProgress>()(
     }),
     {
       name: 'rotp-roads',
-      version: 2,
+      version: 3,
       storage: persistStorage,
       partialize: ({ level, round, stars, seenHowTo }) => ({ level, round, stars, seenHowTo }),
       // Version 1 had one "So geht's" flag, and random villages right after the eight maps of the first set:
-      // whoever was there continues with the first map of "Kreuzungen" (the same index now).
+      // whoever was there continues with the first map of "Kreuzungen" (the same index in version 2).
+      // Version 3 put the six maps of "Umwege" after the first set: later indices move on by six.
       migrate: (persisted, version) => {
         const old = persisted as Omit<Partial<RoadsProgress>, 'seenHowTo'> & { seenHowTo?: unknown }
-        if (version >= 2) return old as RoadsProgress
-        return { ...old, seenHowTo: old.seenHowTo === true ? { mst: true } : {} } as RoadsProgress
+        const seenHowTo = version >= 2 ? old.seenHowTo : old.seenHowTo === true ? { mst: true } : {}
+        const level =
+          version < 3 && (old.level ?? 0) >= MST_IDS.length ? old.level! + SPANNER_IDS.length : old.level
+        return { ...old, level, seenHowTo } as RoadsProgress
       },
     },
   ),

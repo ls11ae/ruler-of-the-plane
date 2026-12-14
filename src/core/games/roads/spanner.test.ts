@@ -11,6 +11,7 @@ import {
   pairDetours,
   routeOf,
   shownFactor,
+  spannerHint,
   worstPair,
 } from './spanner'
 
@@ -217,4 +218,39 @@ describe('the maps of "Umwege"', () => {
       })
     }
   }
+
+  it('hints lead from any network to the optimum', () => {
+    for (const level of SPANNER_LEVELS) {
+      const points = [...level.villages, ...level.castles]
+      const { t, optimum } = level
+      for (const seed of [0, 1, 2, 3]) {
+        // From nothing, and from random networks.
+        let roads: Road[] = seed === 0 ? [] : randomRoads(seed, points.length, 0.3)
+        for (let step = 0; step < 200; step++) {
+          const h = spannerHint(points, roads, t, optimum.roads)
+          if (!h) break
+          const key = roadKey(h.road)
+          const has = roads.some((r) => roadKey(r) === key)
+          if (h.kind === 'build' || h.kind === 'detour') {
+            expect(has).toBe(false)
+            roads = [...roads, h.road]
+          } else {
+            expect(has).toBe(true)
+            if (h.kind === 'remove')
+              expect(
+                isValidSpanner(
+                  points,
+                  roads.filter((r) => roadKey(r) !== key),
+                  t,
+                ),
+              ).toBe(true)
+            roads = roads.filter((r) => roadKey(r) !== key)
+          }
+        }
+        expect(spannerHint(points, roads, t, optimum.roads)).toBeNull()
+        expect(isValidSpanner(points, roads, t)).toBe(true)
+        expect(networkLength(points, roads)).toBeCloseTo(optimum.length, 6)
+      }
+    }
+  })
 })

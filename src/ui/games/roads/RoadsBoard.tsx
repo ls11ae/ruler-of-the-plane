@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { anglesAt, toDegrees } from '../../../core/games/roads/junctions'
 import { normalise, roadKey, type Road } from '../../../core/games/roads/mst'
 import type { RoadsMap } from '../../../core/games/roads/levels'
@@ -17,6 +17,8 @@ const JUNCTION_HIT_PX = 24
 const ROAD_HIT_PX = 12
 /** Junctions stay this far (level units) around the places' bounding box. */
 const LAND_PAD = 0.6
+/** Holding a place this long on a touch screen shows its detours ("Umwege"). */
+export const INSPECT_PRESS_MS = 500
 
 const segmentDistance = (p: Vec2, a: Vec2, b: Vec2) => {
   const dx = b[0] - a[0]
@@ -323,6 +325,13 @@ interface RoadsLayerProps {
   canJoin?(a: number, b: number): boolean
   onRefuse?(): void
   edit?: JunctionEditing
+  /** Drawn above the roads and below the places (e.g. the detours of "Umwege"). */
+  marks?: ReactNode
+  /**
+   * A place to look at ("Umwege"): the place under the mouse while nothing is being built, or a place
+   * held on a touch screen (then letting go builds nothing); null when that ends.
+   */
+  onInspect?(place: number | null): void
   onBuild(road: Road): void
   onRemove(road: Road): void
 }
@@ -348,6 +357,8 @@ export function RoadsLayer({
   canJoin = () => true,
   onRefuse,
   edit,
+  marks,
+  onInspect,
   onBuild,
   onRemove,
 }: RoadsLayerProps) {
@@ -366,6 +377,20 @@ export function RoadsLayer({
     dragRef.current = d
     setDragState(d)
   }
+  // A place held on a touch screen: after INSPECT_PRESS_MS its detours show until the finger lifts.
+  const held = useRef<{ timer: number; shown: boolean } | null>(null)
+  const inspecting = useRef<number | null>(null)
+  const inspect = (place: number | null) => {
+    if (inspecting.current === place) return
+    inspecting.current = place
+    onInspect?.(place)
+  }
+  const endHold = () => {
+    if (held.current) window.clearTimeout(held.current.timer)
+    if (held.current?.shown) inspect(null)
+    held.current = null
+  }
+  useEffect(() => () => window.clearTimeout(held.current?.timer), [])
 
   const nodeAt = (p: Vec2, except?: number): number | null => {
     let best: number | null = null
@@ -410,6 +435,18 @@ export function RoadsLayer({
         const p = at(e)
         const node = nodeAt(p)
         setPointer(p)
+        inspect(null)
+        if (onInspect && e.pointerType !== 'mouse' && node !== null && node < places) {
+          const hold = {
+            shown: false,
+            timer: window.setTimeout(() => {
+              hold.shown = true
+              setSelected(null)
+              inspect(node)
+            }, INSPECT_PRESS_MS),
+          }
+          held.current = hold
+        }
         if (node !== null)
           setDrag(edit && node >= places ? { kind: 'move', node } : { kind: 'build', from: node })
         else {
@@ -417,6 +454,8 @@ export function RoadsLayer({
           setDrag(road ? { kind: 'bend', road, node: null } : null)
         }
       },
+      // Moving on builds as usual: the held place's detours give way to the road.
+      onDragStart: endHold,
       onDragMove: (e) => {
         const p = at(e)
         setPointer(p)
@@ -447,6 +486,10 @@ export function RoadsLayer({
         const node = nodeAt(p)
         setDrag(null)
         setPointer(null)
+        // A place was held to see its detours: letting go builds nothing.
+        const looked = held.current?.shown
+        endHold()
+        if (looked) return
         if (node !== null) {
           // With the mouse, the road to be built starts at the click and follows the pointer.
           setHover(e.pointerType === 'mouse' ? p : null)
@@ -502,6 +545,7 @@ export function RoadsLayer({
       {overlay?.map(({ key, a, b, tone, ghost }) => (
         <RoadLine key={`o${key}`} a={a} b={b} tone={tone} ghost={ghost} />
       ))}
+      {marks}
       {from !== null && previewEnd && (
         <g data-testid="road-preview">
           <RoadLine a={nodes[from]!} b={previewEnd} ghost tone={refused ? 'bad' : undefined} mark={refused} />
@@ -550,14 +594,30 @@ export function RoadsLayer({
           gesture.onPointerMove(e)
           if (e.pointerType === 'mouse' && !drag) {
             const p = at(e)
-            const r = nodeAt(p) === null ? roadAt(p) : null
+            const node = nodeAt(p)
+            const r = node === null ? roadAt(p) : null
             setHoverRoad(r ? roadKey(r) : null)
             setHover(selected !== null ? p : null)
+            // The detours of the place under the mouse, while no road is being started.
+            if (onInspect) inspect(selected === null && node !== null && node < places ? node : null)
           }
         }}
-        onPointerLeave={() => {
+        onPointerUp={(e) => {
+          gesture.onPointerUp(e)
+          endHold()
+        }}
+        onPointerCancel={(e) => {
+          gesture.onPointerCancel(e)
+          endHold()
+        }}
+        onLostPointerCapture={(e) => {
+          gesture.onLostPointerCapture(e)
+          endHold()
+        }}
+        onPointerLeave={(e) => {
           setHoverRoad(null)
           setHover(null)
+          if (e.pointerType === 'mouse') inspect(null)
         }}
       />
     </g>

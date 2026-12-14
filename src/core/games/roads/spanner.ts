@@ -1,5 +1,5 @@
 import type { Vec2 } from '../../geometry/types'
-import { roadLength, roadsByLength, type Road } from './mst'
+import { normalise, roadKey, roadLength, roadsByLength, type Road } from './mst'
 
 /**
  * "Umwege" (Straßenbau): geometric t-spanners. A network of roads between the places is valid when for
@@ -150,3 +150,61 @@ export function greedySpanner(
  */
 export const shownFactor = (factor: number) =>
   factor === Infinity ? Infinity : Math.ceil(factor * 100 - 1e-6) / 100
+
+/**
+ * A hint for "Umwege", toward the stored optimum: while places are apart, an optimum road that joins two
+ * parts (`build`); while a detour is too large, a missing road of the optimum's route between the worst
+ * pair (`detour`, the one that shortens that pair's route most); once valid, a road outside the optimum
+ * that can go (`remove`, the longest), else one outside the optimum (`notOptimal`). Hints only ever add
+ * optimum roads and take away others, so following them ends at the optimum. Null: the network is
+ * valid and uses only optimum roads (so it is optimal).
+ */
+export type SpannerHint = { kind: 'build' | 'detour' | 'remove' | 'notOptimal'; road: Road } | null
+
+export function spannerHint(
+  points: readonly Vec2[],
+  roads: readonly Road[],
+  t: number,
+  optimum: readonly Road[],
+): SpannerHint {
+  const built = new Set(roads.map(roadKey))
+  const missing = optimum.filter((r) => !built.has(roadKey(r)))
+  const routes = allRoutes(points, roads)
+  const { n } = routes
+  const joined = (a: number, b: number) => routes.length[a * n + b]! < Infinity
+  const apart = missing.filter(([a, b]) => !joined(a, b))
+  if (apart.length > 0) {
+    const shortest = apart.reduce((x, y) => (roadLength(points, y) < roadLength(points, x) ? y : x))
+    return { kind: 'build', road: shortest }
+  }
+  const worst = worstPair(points, routes)
+  if (worst && !withinFactor(worst.factor, t)) {
+    const { a, b } = worst
+    const route = routeOf(allRoutes(points, optimum), a, b)!
+    const legs = route.slice(1).map((p, i) => normalise(route[i]!, p))
+    const candidates = legs.filter((r) => !built.has(roadKey(r)))
+    let best = candidates[0]!
+    let bestLength = Infinity
+    for (const r of candidates) {
+      const l = allRoutes(points, [...roads, r]).length[a * n + b]!
+      if (l < bestLength - 1e-12) {
+        best = r
+        bestLength = l
+      }
+    }
+    return { kind: 'detour', road: best }
+  }
+  const inOptimum = new Set(optimum.map(roadKey))
+  const extra = roads
+    .filter((r) => !inOptimum.has(roadKey(r)))
+    .sort((x, y) => roadLength(points, y) - roadLength(points, x))
+  if (extra.length === 0) return null
+  const removable = extra.find((r) =>
+    isValidSpanner(
+      points,
+      roads.filter((x) => x !== r),
+      t,
+    ),
+  )
+  return removable ? { kind: 'remove', road: removable } : { kind: 'notOptimal', road: extra[0]! }
+}

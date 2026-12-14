@@ -25,8 +25,8 @@ import {
   type JunctionNetwork,
   type SteinerOptimum,
 } from './junctions'
-import { BICHROMATIC_IDS, LEVEL_IDS, setOf, STEINER_HOW_TO, STEINER_IDS } from './levels'
-import { BICHROMATIC_LEVELS, STEINER_LEVELS } from './levels.fixture'
+import { BICHROMATIC_IDS, LEVEL_IDS, setOf, SPANNER_IDS, STEINER_HOW_TO, STEINER_IDS } from './levels'
+import { BICHROMATIC_LEVELS, SPANNER_LEVELS, STEINER_LEVELS } from './levels.fixture'
 import { kruskal, normalise, roadKey, type Road } from './mst'
 import { mulberry32 } from '../../random'
 
@@ -383,11 +383,13 @@ describe('hints of "Kreuzungen"', () => {
 
 describe('the sets of "Straßenbau"', () => {
   it('lists every shipped map of the new sets, in order', () => {
+    expect(SPANNER_IDS).toEqual(SPANNER_LEVELS.map((l) => l.id))
     expect(STEINER_IDS).toEqual(STEINER_LEVELS.map((l) => l.id))
     expect(BICHROMATIC_IDS).toEqual(BICHROMATIC_LEVELS.map((l) => l.id))
     expect(setOf(0)).toEqual({ set: 'mst', index: 0, count: 8 })
-    expect(setOf(8)).toEqual({ set: 'steiner', index: 0, count: 6 })
-    expect(setOf(19)).toEqual({ set: 'bichromatic', index: 5, count: 6 })
-    expect(LEVEL_IDS).toHaveLength(20)
+    expect(setOf(8)).toEqual({ set: 'spanner', index: 0, count: 6 })
+    expect(setOf(14)).toEqual({ set: 'steiner', index: 0, count: 6 })
+    expect(setOf(25)).toEqual({ set: 'bichromatic', index: 5, count: 6 })
+    expect(LEVEL_IDS).toHaveLength(26)
   })
 })

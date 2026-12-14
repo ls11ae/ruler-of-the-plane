@@ -1025,6 +1025,8 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
   - villages = 7, seed = 4711: Zufallsdörfer · 7 Orte · Nr. 4711
 - `km(units)`:
   - units = 12.4: 12,4 km
+- `times(factor)`:
+  - factor = 3: 3×
 - `length(units)`:
   - units = 12.4: Länge: 12,4 km
 - `over(percent)`:
@@ -1102,14 +1104,81 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 ### tierTeasers
 
 - `tierTeasers.easy`: Verbinde alle Orte mit möglichst wenig Straße.
-- `tierTeasers.medium`: Straßen dürfen sich verzweigen: Wo lohnt sich eine Kreuzung?
+- `tierTeasers.medium`: Kein Weg zwischen zwei Orten darf ein zu großer Umweg sein.
+- `tierTeasers.tricky`: Straßen dürfen sich verzweigen: Wo lohnt sich eine Kreuzung?
 - `tierTeasers.hard`: Selbst die Forschung weiß noch nicht, wie nah ein Computer dem besten Netz immer kommt.
 
 ### sets
 
 - `sets.mst`: Von Ort zu Ort
+- `sets.spanner`: Umwege
 - `sets.steiner`: Kreuzungen
 - `sets.bichromatic`: Zwei Sorten
+
+### spanner
+
+- `spanner.limit(t)`:
+  - t = „‹t›“: Umweg bis ‹t›
+- `spanner.start(t)`:
+  - t = „‹t›“: Verbinde alle Orte – Umwege höchstens ‹t›
+- `spanner.worst(factor, t)`:
+  - factor = „‹factor›“, t = „‹t›“: Größter Umweg: ‹factor› – erlaubt ‹t›
+- `spanner.allOk(t)`:
+  - t = „‹t›“: Alle Umwege höchstens ‹t›
+- `spanner.allOkOver(t, percent)`:
+  - t = „‹t›“, percent = „4.2“: Alle Umwege höchstens ‹t› · +4,2 %
+- `spanner.noRoute`: keine Verbindung
+- `spanner.finish`: Fertig
+- `spanner.hintMouse`: Von Ort zu Ort ziehen: Straße bauen · Straße anklicken: abreißen · Maus auf einen Ort: seine Umwege
+- `spanner.hintTouch`: Zwei Orte nacheinander antippen oder ziehen: Straße bauen · Straße antippen: abreißen · Ort lange drücken: seine Umwege
+- `spanner.hints.build`: Bau die Straße mit dem Plus: Sie verbindet zwei getrennte Teile.
+- `spanner.hints.detour`: Bau die Straße mit dem Plus: Sie verkürzt den markierten Umweg.
+- `spanner.hints.remove`: Die Straße mit dem Kreuz kann weg: Auch ohne sie ist kein Umweg zu groß.
+- `spanner.hints.notOptimal`: Die Straße mit dem Kreuz gehört nicht zum kürzesten Netz.
+- `spanner.howTo`:
+  - Jetzt soll niemand große Umwege fahren: Der Weg über die Straßen zwischen zwei Orten darf nur wenig länger sein als die Luftlinie. Wie viel, steht oben, etwa „Umweg bis 2×“.
+  - Bau Straßen wie bei „Von Ort zu Ort“. Der größte Umweg ist rot markiert; zeig auf einen Ort (oder drück lange darauf), um seine Umwege zu sehen.
+  - Ist kein Umweg zu groß, drück „Fertig“ – oder spar vorher noch Straße. Schlägst du den Computer?
+- `spanner.howToAnimation`: Ein Straßennetz ohne Ring: Zwischen zwei Nachbarn ist der Weg viel zu lang, bis eine neue Straße sie verbindet
+- `spanner.versus.human(computer, you)`:
+  - computer = „Mittel“, you = „‹you›“: Der Computer baut gierig Mittel – du nur ‹you›!
+- `spanner.versus.draw(computer, you)`:
+  - computer = „Mittel“, you = „‹you›“: Der Computer baut gierig Mittel – du ‹you›: Gleichstand!
+- `spanner.versus.machine(computer, you)`:
+  - computer = „Mittel“, you = „‹you›“: Der Computer baut gierig Mittel – du ‹you›. Das geht noch kürzer!
+- `spanner.explanation(detour, t)`:
+  - detour = „‹detour›“, t = „‹t›“:
+    - Ohne die Regel hat das kürzeste Netz hier Umwege bis ‹detour›.
+    - Der Computer baut gierig: die Straßen der Länge nach, jede nur, wenn der Weg über die schon gebauten zu lang ist – so bleibt jeder Umweg höchstens ‹t›, doch das kürzeste solche Netz zu finden ist NP-schwer (für diese kleinen Karten hat der Computer vorab alles durchprobiert).
+    - Unser Lehrstuhl arbeitet an geometrischen Spanngraphen.
+- `spanner.animation`: Der gierige Computer prüft die Straßen der Länge nach und baut eine nur, wenn der Weg über die gebauten zu lang ist; dann erscheint das kürzeste Netz
+- `spanner.step(length, detour, taken)`:
+  - length = „12,4 km“, detour = „‹detour›“, taken = true: 12,4 km: Umweg ‹detour› – gebaut
+  - length = „12,4 km“, detour = „‹detour›“, taken = false: 12,4 km: Umweg nur ‹detour› – nicht nötig
+- `spanner.stepNone(length)`:
+  - length = „12,4 km“: 12,4 km: noch keine Verbindung – gebaut
+- `spanner.greedyDone(length)`:
+  - length = „12,4 km“: Gierig: 12,4 km
+- `spanner.bestDone(greedy, best)`:
+  - greedy = „‹greedy›“, best = 2.1: Gierig: ‹greedy› · am kürzesten: 2.1
+- `spanner.theory.name`: Straßennetze, in denen kein Umweg größer als t ist, heißen geometrische Spanngraphen (t-Spanner).
+- `spanner.theory.greedy`: Gierig: Nimm die Straßen der Länge nach. Bau eine nur, wenn der Weg über die schon gebauten mehr als t-mal so lang ist wie sie.
+- `spanner.theory.done(length)`:
+  - length = „12,4 km“: Fertig: Das gierige Netz ist 12,4 km lang.
+- `spanner.theory.bound`: In der Ebene ist das gierige Netz nie mehr als einen festen Faktor länger als das kürzeste erlaubte (für ein festes t) – nur meist eben nicht das kürzeste.
+- `spanner.theory.hard`: Das kürzeste erlaubte Netz zu finden ist NP-schwer. Für diese kleinen Karten hat der Computer vorab alle Möglichkeiten geschickt durchsucht.
+- `spanner.theory.chair`: Unser Lehrstuhl arbeitet an geometrischen Spanngraphen.
+- `spanner.theory.chart`: Die Umwege aller Paare, der Größe nach
+- `spanner.theory.mine`: Dein Netz
+- `spanner.theory.greedyNet`: Gierig
+- `spanner.theory.best`: Am kürzesten
+- `spanner.theory.tree`: Ohne Regel
+- `spanner.theory.chartCaption(name, length, largest)`:
+  - name = „Kluge Eule“, length = „12,4 km“, largest = „‹largest›“: Kluge Eule · 12,4 km · bis ‹largest›
+- `spanner.theory.chartLabel(name, length, largest)`:
+  - name = „Kluge Eule“, length = „12,4 km“, largest = „‹largest›“: Kluge Eule: 12,4 km lang, größter Umweg ‹largest›
+- `spanner.theory.limit(t)`:
+  - t = „‹t›“: erlaubt: ‹t›
 
 ### steiner
 

@@ -38,6 +38,7 @@ import {
   NEAR_OPTIMAL,
   overOptimum,
   roadKey,
+  roadLength,
   type Road,
 } from '../../../core/games/roads/mst'
 import {
@@ -47,12 +48,30 @@ import {
   joinsTwoKinds,
   planeHint,
 } from '../../../core/games/roads/plane'
-import { leaderboardScore, percentOver, starsFor } from '../../../core/games/roads/rules'
+import {
+  leaderboardScore,
+  percentOver,
+  spannerScore,
+  spannerStars,
+  spannerVersus,
+  starsFor,
+} from '../../../core/games/roads/rules'
+import {
+  allRoutes,
+  isValidSpanner,
+  pairDetours,
+  spannerHint,
+  withinFactor,
+  worstPair,
+  type PairDetour,
+  type Routes,
+} from '../../../core/games/roads/spanner'
 import type { Vec2 } from '../../../core/geometry/types'
 import type {
   KingsTaxesLevel,
   Level,
   RoadsBichromaticLevel,
+  RoadsSpannerLevel,
   RoadsSteinerLevel,
 } from '../../../core/levels/schema'
 import { Board } from '../../components/Board'
@@ -65,6 +84,7 @@ import { ResultScreen } from '../../components/ResultScreen'
 import { useLanguage, useLocalized, useT } from '../../i18n'
 import { useAnimationFrame } from '../../input/hooks'
 import { useLevel } from '../../levels'
+import { useBooth } from '../../shell/booth'
 import { useTierMemory } from '../../shell/tiers'
 import { boardOf, describeBoard } from './boards'
 import { HowToAnimation } from './HowToAnimation'
@@ -75,6 +95,8 @@ import { LevelPicker } from './LevelPicker'
 import { PlaneAnimation, PlaneHowTo, PlaneTheory } from './Plane'
 import { RoadsLayer, type Highlight, type JunctionEditing, type Segment } from './RoadsBoard'
 import { Scenery } from './Scenery'
+import { detourText } from './detour'
+import { DetourMarks, SpannerTheory } from './Spanner'
 import { SteinerAnimation, SteinerHowTo, SteinerTheory } from './Steiner'
 import styles from './Roads.module.css'
 import { useProgress } from './store'
@@ -91,27 +113,57 @@ const SETTLE_FRAME_MS = 16
 /** A message in the footer: a hint (with what it marks on the map) or why a road was refused. */
 type Notice = { mark: Highlight; text: string } | null
 
+/** A finished map. */
+interface Won {
+  seconds: number
+  hints: number
+  length: number
+  /** How much longer than the shortest network (a share), if a nearly optimal one counted. */
+  over: number
+  stars: number
+}
+
 /** A round on one map, the same in every set: time, hints, the win, "So geht's" and the result. */
 function useRound(levelId: RoadsLevelId | null, set: RoadsSet) {
   const progress = useProgress()
   const [hints, setHints] = useState(0)
-  const [won, setWon] = useState<{
-    seconds: number
-    hints: number
-    length: number
-    /** How much longer than the shortest network (a share), if a nearly optimal one counted. */
-    over: number
-  } | null>(null)
+  const [won, setWon] = useState<Won | null>(null)
   const [overlay, setOverlay] = useState<'howto' | 'result' | null>(progress.seenHowTo[set] ? null : 'howto')
   const startedAt = useRef<number | null>(null)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
+  const win = (length: number, over: number, stars: number, delay: number) => {
+    setWon({
+      seconds: (performance.now() - (startedAt.current ?? performance.now())) / 1000,
+      hints,
+      length,
+      over,
+      stars,
+    })
+    if (levelId) progress.recordWin(levelId, stars)
+    window.clearTimeout(timer.current)
+    if (delay > 0) timer.current = window.setTimeout(() => setOverlay('result'), delay)
+    else setOverlay('result')
+  }
   return {
     hints,
     won,
     overlay,
     setOverlay,
     hint: () => setHints((n) => n + 1),
+    /** Starts the clock with the first change of the network. */
+    touch() {
+      if (startedAt.current === null) startedAt.current = performance.now()
+    },
+    /**
+     * "Umwege": finishes a valid network with these stars ("Fertig", or after a pause when optimal), and
+     * again whenever a shorter one is finished. Returns whether this was the first finish of the round.
+     */
+    finish(length: number, stars: number, over: number, delay = 0): 'first' | 'again' | null {
+      if (won && length >= won.length * (1 - 1e-9)) return null
+      win(length, over, stars, delay)
+      return won ? 'again' : 'first'
+    },
     /**
      * After every change of the network: starts the clock, and wins if the network counts as optimal
      * (`over`: how much longer than the shortest it is, 0 if it is the shortest).
@@ -119,10 +171,7 @@ function useRound(levelId: RoadsLevelId | null, set: RoadsSet) {
     check(optimal: boolean, length: number, over = 0) {
       if (startedAt.current === null) startedAt.current = performance.now()
       if (won || !optimal) return
-      setWon({ seconds: (performance.now() - startedAt.current) / 1000, hints, length, over })
-      if (levelId) progress.recordWin(levelId, starsFor(hints))
-      window.clearTimeout(timer.current)
-      timer.current = window.setTimeout(() => setOverlay('result'), RESULT_DELAY_MS)
+      win(length, over, starsFor(hints), RESULT_DELAY_MS)
     },
     restart() {
       window.clearTimeout(timer.current)
@@ -161,7 +210,17 @@ interface FrameProps {
   panel: ReactNode
   controls: { mouse: string; touch: string }
   howTo: { lines: string[]; animation: ReactNode }
-  result: { explanation: string[]; animation: ReactNode }
+  result: {
+    explanation: string[]
+    animation?: ReactNode
+    /** More below the stats (e.g. the computer's network against the player's). */
+    more?: ReactNode
+    record?: boolean
+    /** The leaderboard score (default: seconds plus the hint penalty). */
+    score?: (won: Won) => number
+  }
+  /** "Fertig": shown while a finished network can be handed in ("Umwege"). */
+  finish?: { label: string; onFinish: () => void } | null
 }
 
 /** What every set shows around its board: header with length and state, footer, overlays. */
@@ -192,6 +251,16 @@ function Frame(props: FrameProps) {
         }
         actions={
           <>
+            {props.finish && (
+              <Button
+                small={narrow}
+                variant="accent"
+                onClick={props.finish.onFinish}
+                data-testid="roads-finish"
+              >
+                {props.finish.label}
+              </Button>
+            )}
             <Button small={narrow} onClick={() => round.setOverlay('howto')}>
               {shell.game.howTo}
             </Button>
@@ -242,7 +311,8 @@ function Frame(props: FrameProps) {
       {round.overlay === 'result' && won && (
         <ResultScreen
           outcome="won"
-          stars={starsFor(won.hints)}
+          stars={won.stars}
+          record={props.result.record}
           stats={
             <>
               {t.stats(won.length, won.hints, t.time(won.seconds))}
@@ -251,6 +321,7 @@ function Frame(props: FrameProps) {
                   {t.nearlyOptimal(percentOver(won.over))}
                 </span>
               )}
+              {props.result.more}
             </>
           }
           explanation={props.result.explanation.join(' ')}
@@ -264,7 +335,7 @@ function Frame(props: FrameProps) {
               ? {
                   board,
                   spec: list.spec,
-                  score: leaderboardScore(won.seconds, won.hints),
+                  score: props.result.score?.(won) ?? leaderboardScore(won.seconds, won.hints),
                   format: list.format,
                 }
               : undefined
@@ -390,6 +461,154 @@ function MstScreen({ map, levelId, subtitle, t, onNext, onPicker }: ScreenProps)
       result={{
         explanation: t.explanation(points.length),
         animation: <KruskalAnimation map={map} label={t.kruskalAnimation} replay={t.replay} />,
+      }}
+    />
+  )
+}
+
+/** The pair the map marks: the worst detour, or (while places are apart) the closest pair without a route. */
+function pairToMark(
+  points: readonly Vec2[],
+  routes: Routes,
+  roads: readonly Road[],
+  t: number,
+): PairDetour | null {
+  if (roads.length === 0) return null
+  let apart: PairDetour | null = null
+  for (const pair of pairDetours(points, routes)) {
+    if (pair.factor !== Infinity) continue
+    if (!apart || roadLength(points, [pair.a, pair.b]) < roadLength(points, [apart.a, apart.b])) apart = pair
+  }
+  if (apart) return apart
+  const worst = worstPair(points, routes)
+  return worst && !withinFactor(worst.factor, t) ? worst : null
+}
+
+/**
+ * "Umwege": roads between places as in "Von Ort zu Ort", but no route between two places may be more than
+ * t times their straight-line distance. A valid network can be handed in ("Fertig"); an optimal one (at
+ * most 0.5 % longer than the shortest) finishes by itself. The greedy computer is the opponent.
+ */
+function SpannerScreen({
+  level,
+  ...props
+}: Omit<ScreenProps, 'map' | 'levelId'> & { level: RoadsSpannerLevel }) {
+  const { t } = props
+  const map = useMemo(() => mapOf(level), [level])
+  const { points } = map
+  const limit = level.t
+  const greedy = level.greedy.length
+  const best = level.optimum.length
+  const round = useRound(level.id as RoadsLevelId, 'spanner')
+  const recordVersus = useBooth((s) => s.recordVersus)
+  const [roads, setRoads] = useState<Road[]>([])
+  const [notice, setNotice] = useState<Notice>(null)
+  const [theory, setTheory] = useState(false)
+  const [inspect, setInspect] = useState<number | null>(null)
+  const [versus, setVersus] = useState<ReturnType<typeof spannerVersus> | null>(null)
+
+  const routes = useMemo(() => allRoutes(points, roads), [points, roads])
+  const length = networkLength(points, roads)
+  const groups = componentCount(points.length, roads)
+  const worst = worstPair(points, routes)
+  const valid = worst !== null && withinFactor(worst.factor, limit)
+  const optimal = valid && length <= best * (1 + NEAR_OPTIMAL)
+  const marked = pairToMark(points, routes, roads, limit)
+
+  const finish = (len: number, delay: number) => {
+    const outcome = spannerVersus(len, greedy)
+    const over = len <= best * (1 + NEAR_OPTIMAL) ? overOptimum(len, best) : 0
+    const first = round.finish(len, spannerStars(len, greedy, best, round.hints), over, delay)
+    if (!first) return
+    setVersus(outcome)
+    // "Mensch gegen Maschine" counts a map once (a draw not at all).
+    if (first === 'first' && outcome !== 'draw') recordVersus(outcome)
+  }
+  const change = (next: Road[]) => {
+    setRoads(next)
+    setNotice(null)
+    round.touch()
+    const nextLength = networkLength(points, next)
+    // Optimal: done by itself, after a pause to see it.
+    if (nextLength <= best * (1 + NEAR_OPTIMAL) && isValidSpanner(points, next, limit))
+      finish(nextLength, RESULT_DELAY_MS)
+  }
+  const times = t.times(limit)
+  const state = optimal
+    ? t.optimal
+    : roads.length === 0
+      ? t.spanner.start(times)
+      : groups > 1
+        ? t.groups(groups)
+        : !valid
+          ? t.spanner.worst(detourText(worst!.factor, t), times)
+          : t.spanner.allOkOver(times, percentOver(overOptimum(length, best)))
+  const { won } = round
+  // A valid network can be handed in, again whenever it is shorter than the one handed in.
+  const canFinish = valid && !optimal && (!won || length < won.length * (1 - 1e-9))
+
+  return (
+    <Frame
+      {...props}
+      map={map}
+      levelId={level.id as RoadsLevelId}
+      round={round}
+      length={length}
+      state={state}
+      optimal={optimal}
+      notice={notice}
+      theory={theory}
+      setTheory={setTheory}
+      finish={canFinish ? { label: t.spanner.finish, onFinish: () => finish(length, 0) } : null}
+      onHint={() => {
+        const h = spannerHint(points, roads, limit, level.optimum.roads)
+        if (!h) return
+        round.hint()
+        setNotice({
+          mark: { road: h.road, tone: h.kind === 'build' || h.kind === 'detour' ? 'good' : 'bad' },
+          text: t.spanner.hints[h.kind],
+        })
+      }}
+      onRestart={() => {
+        setRoads([])
+        setNotice(null)
+        setVersus(null)
+        round.restart()
+      }}
+      board={
+        <RoadsLayer
+          map={map}
+          roads={roads}
+          highlight={notice?.mark ?? null}
+          marks={
+            <DetourMarks
+              points={points}
+              routes={routes}
+              limit={limit}
+              worst={marked}
+              inspect={inspect}
+              t={t}
+            />
+          }
+          onInspect={setInspect}
+          onBuild={(road) => {
+            if (!roads.some((r) => roadKey(r) === roadKey(road))) change([...roads, road])
+          }}
+          onRemove={(road) => change(roads.filter((r) => roadKey(r) !== roadKey(road)))}
+        />
+      }
+      panel={<SpannerTheory level={level} roads={roads} t={t} onClose={() => setTheory(false)} />}
+      controls={{ mouse: t.spanner.hintMouse, touch: t.spanner.hintTouch }}
+      howTo={{ lines: t.spanner.howTo, animation: null }}
+      result={{
+        explanation: t.spanner.explanation(detourText(level.mst.detour, t), times),
+        more: won && versus && (
+          <span className={styles.versus} data-testid="roads-versus" data-outcome={versus}>
+            {t.spanner.versus[versus](t.km(greedy), t.km(won.length))}
+          </span>
+        ),
+        record: versus === 'human',
+        score: (w) => spannerScore(w.length),
       }}
     />
   )
@@ -685,13 +904,16 @@ function FixedMap({ index, t, onPicker }: { index: number; t: RoadsTexts; onPick
   const { set, index: i, count } = setOf(index)
   const value = level.value
   const places = 'villages' in value ? value.villages.length + value.castles.length : 0
+  const subtitle =
+    set === 'mst' ? t.subtitle(i + 1, count, places) : t.setSubtitle(t.sets[set], i + 1, count, places)
   const props = {
     t,
     subtitle:
-      set === 'mst' ? t.subtitle(i + 1, count, places) : t.setSubtitle(t.sets[set], i + 1, count, places),
+      value.collection === 'roads/spanner' ? `${subtitle} · ${t.spanner.limit(t.times(value.t))}` : subtitle,
     onNext: () => setLevel(index + 1),
     onPicker,
   }
+  if (value.collection === 'roads/spanner') return <SpannerScreen key={id} level={value} {...props} />
   if (value.collection === 'roads/steiner') return <SteinerScreen key={id} level={value} {...props} />
   if (value.collection === 'roads/bichromatic') return <PlaneScreen key={id} level={value} {...props} />
   return <MstScreen key={id} map={mapOf(value as KingsTaxesLevel)} levelId={id} {...props} />
@@ -731,8 +953,9 @@ function nextLabel(level: number, t: RoadsTexts, shell: ReturnType<typeof useT>)
 
 /**
  * "Straßenbau": connect all places with the shortest road network: from place to place (minimum
- * spanning tree), with junctions (Steiner tree), and castles to villages without crossings. Opens on
- * the tier screen; the three sets are the tiers "Leicht", "Mittel", "Schwer".
+ * spanning tree), without big detours (t-spanner), with junctions (Steiner tree), and castles to villages
+ * without crossings. Opens on the tier screen; the four sets are the tiers "Leicht", "Mittel",
+ * "Knifflig", "Schwer".
  */
 export default function RoadsGame() {
   const t = useLocalized({ de, en })

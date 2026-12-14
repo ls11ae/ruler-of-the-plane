@@ -67,4 +67,21 @@ describe('StaffMenu', () => {
     fireEvent.click(medium)
     expect(useSettings.getState().tierDefaults).toEqual({})
   })
+
+  it('offers each game only its own tiers: "Knifflig" only for "Straßenbau"', () => {
+    vi.stubEnv('VITE_STAFF_PIN', '')
+    act(() => useSettings.setState({ tierDefaults: {} }))
+    render(<Harness />)
+    act(() => useUi.getState().openStaff())
+    const names = (game: string) =>
+      within(screen.getByRole('group', { name: `Schwierigkeit beim Start: ${game}` }))
+        .getAllByRole('button')
+        .map((b) => b.textContent)
+    expect(names('Straßenbau')).toEqual(['Leicht', 'Mittel', 'Knifflig', 'Schwer'])
+    expect(names('Rasenmähen')).toEqual(['Leicht', 'Mittel', 'Schwer'])
+    fireEvent.click(
+      within(screen.getByRole('group', { name: /Straßenbau$/ })).getByRole('button', { name: 'Knifflig' }),
+    )
+    expect(useSettings.getState().tierDefaults).toEqual({ roads: 'tricky' })
+  })
 })
