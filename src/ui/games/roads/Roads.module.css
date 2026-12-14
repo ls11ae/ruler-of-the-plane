@@ -56,8 +56,9 @@
   font-size: 1.05rem;
 }
 
+/* The person's green, darkened to read on the paper (4.7 : 1). */
 .state[data-optimal] {
-  color: var(--person);
+  color: #2e7e50;
   font-weight: bold;
 }
 

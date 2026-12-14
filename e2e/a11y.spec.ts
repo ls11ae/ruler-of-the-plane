@@ -5,7 +5,7 @@ import { lowContrastTexts, tooSmall } from './contrast'
 import { de } from '../src/ui/games/frechet/i18n.de'
 import { woodsDe } from '../src/ui/games/frechet/woods/i18n.de'
 import { chooseTier, freshDevice, seedLeaderboards, startGame } from './helpers'
-import { drag, type Pt } from './roads-helpers'
+import { drag, toScreen, type Pt } from './roads-helpers'
 
 freshDevice()
 
@@ -235,7 +235,7 @@ test('game roads, "Kreuzungen" and "Zwei Sorten": picker, how-to, board, theory'
     }
   await startGame(page, 'roads')
   await page.getByRole('button', { name: 'Karten' }).click()
-  await expectAccessible(page, 'roads: picker with the three sets')
+  await expectAccessible(page, 'roads: picker with the four sets')
   await page.getByRole('button', { name: 'Kreuzungen: Karte 2' }).click()
   await expectAccessible(page, 'roads, Kreuzungen: how-to')
   await page.getByRole('button', { name: "Los geht's!" }).click()
@@ -265,4 +265,43 @@ test('game roads, "Kreuzungen" and "Zwei Sorten": picker, how-to, board, theory'
   await expectAccessible(page, 'roads, Zwei Sorten: board with crossings')
   await page.locator('header').getByRole('button', { name: 'Theorie' }).click()
   await expectAccessible(page, 'roads, Zwei Sorten: theory')
+})
+
+test('game roads, "Umwege": how-to, the worst detour, a place\'s detours, result, theory', async ({
+  page,
+  phone,
+}) => {
+  const level = JSON.parse(
+    readFileSync(new URL('../public/levels/roads/spanner/1-ring.json', import.meta.url), 'utf8'),
+  ) as {
+    villages: Pt[]
+    castles: Pt[]
+    mst: { roads: [number, number][] }
+    optimum: { roads: [number, number][] }
+  }
+  const places = [...level.villages, ...level.castles]
+  await startGame(page, 'roads', 'Mittel')
+  await expectAccessible(page, 'roads, Umwege: how-to')
+  await page.getByRole('button', { name: "Los geht's!" }).click()
+  for (const [a, b] of level.mst.roads) await drag(page, places[a]!, places[b]!, phone)
+  await expect(page.getByTestId('worst-pair')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Tipp' }).click()
+  await expectAccessible(page, 'roads, Umwege: board with the worst detour and a hint')
+  if (!phone) {
+    const p = await toScreen(page, places[1]!)
+    await page.mouse.move(p.x, p.y)
+    await expect(page.getByTestId('detours-of-place')).toBeVisible()
+    await expectAccessible(page, "roads, Umwege: a place's detours")
+    await page.mouse.move(5, 5)
+  }
+  await page.getByRole('button', { name: 'Neu' }).click()
+  for (const [a, b] of level.optimum.roads) await drag(page, places[a]!, places[b]!, phone)
+  const result = page.getByRole('dialog', { name: 'Geschafft!' })
+  await expect(result.getByTestId('roads-versus')).toBeVisible()
+  await expectAccessible(page, 'roads, Umwege: result')
+  await result.getByRole('button', { name: 'Theorie' }).click()
+  await page.getByRole('button', { name: 'Nächster Schritt' }).click()
+  await page.getByRole('button', { name: 'Nächster Schritt' }).click()
+  await expect(page.getByTestId('greedy-step')).toHaveCount(1)
+  await expectAccessible(page, 'roads, Umwege: theory with a greedy step')
 })

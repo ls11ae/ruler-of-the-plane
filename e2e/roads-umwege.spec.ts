@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from './fixtures'
 import type { RoadsSpannerLevel } from '../src/core/levels/schema'
 import { expectHeaderLaidOut, freshDevice, shot, startGame } from './helpers'
-import { drag, toScreen, type Pt } from './roads-helpers'
+import { drag, openMap, toScreen, type Pt } from './roads-helpers'
 
 freshDevice()
 
@@ -79,6 +79,8 @@ test('Umwege: the greedy network is a draw, the shortest beats the computer; the
   )
   await expect(result.getByRole('img', { name: '2 Sterne von 3' })).toBeVisible()
   await expect(result.getByText('Rekord!')).toHaveCount(0)
+  // Today's list of the map, by length.
+  await expect(result.locator('ol li[class*="mine"]')).toContainText('9,4 km')
   await result.getByRole('button', { name: 'Schließen', exact: true }).first().click()
 
   // The shortest network: finished by itself, shorter than the computer's.
@@ -92,6 +94,9 @@ test('Umwege: the greedy network is a draw, the shortest beats the computer; the
   )
   await expect(result.getByText('Rekord!')).toBeVisible()
   await expect(result.getByRole('img', { name: '3 Sterne von 3' })).toBeVisible()
+  // The shorter network replaces the entry.
+  await expect(result.locator('ol li')).toHaveCount(1)
+  await expect(result.locator('ol li[class*="mine"]')).toContainText('9,0 km')
   await expect(result.getByText(/Unser Lehrstuhl arbeitet an geometrischen Spanngraphen/)).toBeVisible()
   await expect(result.getByTestId('spanner-animation-caption')).toContainText('Umweg', { timeout: 5000 })
   await shot(page, testInfo, 'umwege-result-step')
@@ -119,3 +124,70 @@ test('Umwege: the greedy network is a draw, the shortest beats the computer; the
   await charts.nth(3).scrollIntoViewIfNeeded()
   await shot(page, testInfo, 'umwege-theory')
 })
+
+test('Umwege: holding a place on a touch screen shows its detours; letting go builds nothing', async ({
+  page,
+  phone,
+}, testInfo) => {
+  test.skip(!phone, 'a touch screen')
+  const level = read('2-bucht')
+  const places: Pt[] = [...level.villages, ...level.castles]
+  await openMap(page, 'Umwege', 2)
+  await page.getByRole('dialog', { name: "So geht's" }).getByRole('button', { name: "Los geht's!" }).click()
+  for (const [a, b] of level.mst.roads) await drag(page, places[a]!, places[b]!, phone)
+  await expect(page.getByTestId('worst-pair')).toHaveCount(1)
+  const length = await page.getByTestId('roads-length').textContent()
+  const p = await toScreen(page, places[0]!)
+  const input = page.getByTestId('roads-input')
+  const ev = (buttons: number) => ({
+    clientX: p.x,
+    clientY: p.y,
+    pointerId: 9,
+    pointerType: 'touch',
+    isPrimary: true,
+    button: 0,
+    buttons,
+    bubbles: true,
+  })
+  await input.dispatchEvent('pointerdown', ev(1))
+  await page.waitForTimeout(800)
+  const lines = page.getByTestId('detours-of-place')
+  await expect(lines).toHaveAttribute('data-place', '0')
+  // A line to every other place, each with its detour; too long ones with a cross.
+  await expect(lines.locator('[data-detour]')).toHaveCount(places.length - 1)
+  await expect(lines.locator('[data-detour=bad]').first()).toBeVisible()
+  await expect(page.getByTestId('worst-pair')).toHaveCount(0)
+  await shot(page, testInfo, 'umwege-long-press')
+  await input.dispatchEvent('pointerup', ev(0))
+  await expect(lines).toHaveCount(0)
+  await expect(page.getByTestId('worst-pair')).toHaveCount(1)
+  await expect(page.getByTestId('roads-length')).toHaveText(length!)
+  // Letting go selected nothing: a tap on another place starts a road there, it builds none from place 0.
+  const q = await toScreen(page, places[3]!)
+  await page.touchscreen.tap(q.x, q.y)
+  await expect(page.getByTestId('roads-length')).toHaveText(length!)
+})
+
+const MAPS = ['1-ring', '2-bucht', '3-huegel', '4-tal', '5-seen', '6-reich']
+
+for (const [i, name] of MAPS.entries()) {
+  test(`Umwege ${i + 1}: the stored shortest network is optimal and beats the computer`, async ({
+    page,
+    phone,
+  }, testInfo) => {
+    const level = read(name)
+    const places: Pt[] = [...level.villages, ...level.castles]
+    await openMap(page, 'Umwege', i + 1)
+    await page.getByRole('dialog', { name: "So geht's" }).getByRole('button', { name: "Los geht's!" }).click()
+    const header = page.locator('header')
+    await expect(header).toContainText(`Umwege ${i + 1} von 6`)
+    await expect(header).toContainText(`Umweg bis ${String(level.t).replace('.', ',')}×`)
+    for (const [a, b] of level.optimum.roads) await drag(page, places[a]!, places[b]!, phone)
+    await expect(page.getByTestId('roads-state')).toHaveText('Optimal!')
+    if (i === MAPS.length - 1) await shot(page, testInfo, 'umwege-map-6-optimal')
+    const result = page.getByRole('dialog', { name: 'Geschafft!' })
+    await expect(result).toBeVisible()
+    await expect(result.getByRole('img', { name: '3 Sterne von 3' })).toBeVisible()
+    await expect(result.getByTestId('roads-versus')).toHaveAttribute('data-outcome', 'human')
+  })
+}
