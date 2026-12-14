@@ -140,6 +140,8 @@ export const de = {
   },
   /** Kiosk mode: the visit ends, the next visitor starts afresh (tiers, progress, name). */
   visit: { next: 'Nächste Person' },
+  /** The booth table's label (`?table=1`, staff menu). */
+  table: { label: (name: string) => `Tisch ${name}` },
   overview: {
     title: 'Bestenliste des Tages',
     /** The place on the start map. */
@@ -183,6 +185,10 @@ export const de = {
     difficultyHint: 'Vorschlag je Spiel, bis Besucher selbst wählen; nochmal klicken: kein Vorschlag.',
     kiosk: 'Kiosk-Modus',
     kioskHint: 'Nach 90 s ohne Eingabe zurück zum Startbild; Sprache wieder Deutsch.',
+    table: 'Tisch',
+    tableHint:
+      'Für zwei Laptops nebeneinander, z. B. „1“: zeigt „Tisch 1“ über den Bestenlisten. Leer: kein Tisch.',
+    tableInvalid: 'Nur Buchstaben, Ziffern, Leerzeichen, _ und -, höchstens 12 Zeichen.',
     data: 'Daten',
     resetLeaderboards: 'Bestenlisten löschen',
     resetVersus: 'Mensch gegen Maschine auf 0 : 0',

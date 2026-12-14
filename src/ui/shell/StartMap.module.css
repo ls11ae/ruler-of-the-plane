@@ -54,6 +54,17 @@
   width: 92%;
 }
 
+/* "Tisch 1" (`?table=1`): which of two laptops side by side this is. */
+.table {
+  display: inline-block;
+  padding: 0 0.5em;
+  border: 2px solid var(--ink);
+  border-radius: 0.4em;
+  background: var(--card);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
 .controls {
   display: flex;
   gap: 0.6em;

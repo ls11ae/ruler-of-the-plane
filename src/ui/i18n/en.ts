@@ -138,6 +138,8 @@ export const en: ShellTexts = {
   },
   /** Kiosk mode: the visit ends, the next visitor starts afresh (tiers, progress, name). */
   visit: { next: 'Next person' },
+  /** The booth table's label (`?table=1`, staff menu). */
+  table: { label: (name: string) => `Table ${name}` },
   overview: {
     title: "Today's leaderboards",
     /** The place on the start map. */
@@ -181,6 +183,10 @@ export const en: ShellTexts = {
     difficultyHint: 'Suggested per game until visitors choose; click again: no suggestion.',
     kiosk: 'Kiosk mode',
     kioskHint: 'After 90 s without input, back to the attract screen; language back to German.',
+    table: 'Table',
+    tableHint:
+      'For two laptops side by side, e.g. “1”: shows “Table 1” above the leaderboards. Empty: no table.',
+    tableInvalid: 'Only letters, digits, spaces, _ and -, at most 12 characters.',
     data: 'Data',
     resetLeaderboards: 'Clear leaderboards',
     resetVersus: 'Humans vs. Machine to 0 : 0',

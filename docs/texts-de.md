@@ -159,6 +159,11 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 
 - `visit.next`: Nächste Person
 
+### table
+
+- `table.label(name)`:
+  - name = „Kluge Eule“: Tisch Kluge Eule
+
 ### overview
 
 - `overview.title`: Bestenliste des Tages
@@ -208,6 +213,9 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 - `staff.difficultyHint`: Vorschlag je Spiel, bis Besucher selbst wählen; nochmal klicken: kein Vorschlag.
 - `staff.kiosk`: Kiosk-Modus
 - `staff.kioskHint`: Nach 90 s ohne Eingabe zurück zum Startbild; Sprache wieder Deutsch.
+- `staff.table`: Tisch
+- `staff.tableHint`: Für zwei Laptops nebeneinander, z. B. „1“: zeigt „Tisch 1“ über den Bestenlisten. Leer: kein Tisch.
+- `staff.tableInvalid`: Nur Buchstaben, Ziffern, Leerzeichen, \_ und -, höchstens 12 Zeichen.
 - `staff.data`: Daten
 - `staff.resetLeaderboards`: Bestenlisten löschen
 - `staff.resetVersus`: Mensch gegen Maschine auf 0 : 0

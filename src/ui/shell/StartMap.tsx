@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { cartography } from '../art/cartography'
 import { Button, LinkButton } from '../components/Button'
+import { useTableLabel } from '../components/leaderboardHooks'
 import { GAME_IDS } from '../games/registry'
 import { useT } from '../i18n'
 import { usePointerGesture } from '../input/hooks'
@@ -67,6 +68,7 @@ export function StartMap() {
   const language = useSettings((s) => s.language)
   const setLanguage = useSettings((s) => s.setLanguage)
   const kiosk = useSettings((s) => s.kiosk)
+  const table = useTableLabel()
   const attract = useUi((s) => s.attract)
   const [legal, setLegal] = useState(false)
   const [attractSeen, setAttractSeen] = useState(attract)
@@ -156,6 +158,14 @@ export function StartMap() {
         </h1>
         <p className={`${styles.anchored} ${styles.subtitle}`} style={at(layout, layout.subtitle)}>
           {t.start.subtitle}
+          {table && (
+            <>
+              {' '}
+              <span className={styles.table} data-testid="table-label">
+                {table}
+              </span>
+            </>
+          )}
         </p>
         <div className={`${styles.anchored} ${styles.controls}`} style={at(layout, layout.controls)}>
           {kiosk && <Button onClick={() => endVisit({ attract: false })}>{t.visit.next}</Button>}

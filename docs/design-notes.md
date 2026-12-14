@@ -1514,3 +1514,13 @@ menu and the key test. The code is a re-implementation (no files copied).
   Language back to German as after the timeout: the next visitor starts where every visitor starts. In
   the header it fits beside the titles at 1280 × 800 and 1366 × 768, except in "Gassi gehen" at 1280,
   whose long subtitle moves the status to a line of its own (the board stays fully playable, 37 px lower).
+- **2026-12-14 (agreed by Kevin 2026-12-14) Table label `?table=<label>`.** For two laptops side by side:
+  `?table=1` shows "Tisch 1" as an ink badge after the start map's subtitle, in the list headings
+  ("Bestenliste heute – Tisch 1") and on the overview and the second screen ("Bestenliste des Tages –
+  Tisch 1"). The label follows tsp-boards' rule (letters, digits, space, `_` and `-`, 1–12 characters,
+  trimmed); an invalid label changes nothing, an empty one (`?table=`) clears it. Unlike in tsp-boards it is
+  stored in the settings, so a reload of the booth window keeps it, and the staff menu (section "Kiosk-
+  Modus") has a field for it. Display only: both laptops keep their own lists (each its own browser
+  profile). The attract screen's band keeps the plain "Bestenliste des Tages" (its title font has no room).
+  Alternatives: the label only from the address, as in tsp-boards (a reload without it would lose it); a
+  place of its own on the map (none is free in portrait).

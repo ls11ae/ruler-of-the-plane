@@ -7,7 +7,7 @@ import { useT } from '../i18n'
 import { useBooth } from './booth'
 import { KeyTest } from './KeyTest'
 import { navigate } from './router'
-import { useSettings } from './settings'
+import { parseTableLabel, useSettings } from './settings'
 import styles from './StaffMenu.module.css'
 import { useUi } from './ui'
 
@@ -51,6 +51,38 @@ function PinForm({ onUnlock }: { onUnlock: () => void }) {
         </span>
       )}
     </form>
+  )
+}
+
+/** The table label ("Tisch 1"): taken while typing when valid; empty clears it. */
+function TableField() {
+  const t = useT()
+  const table = useSettings((s) => s.table)
+  const setTable = useSettings((s) => s.setTable)
+  const [draft, setDraft] = useState(table)
+  const valid = parseTableLabel(draft) !== null
+  return (
+    <div className={styles.field}>
+      <label>
+        {t.staff.table}{' '}
+        <input
+          type="text"
+          maxLength={12}
+          autoComplete="off"
+          value={draft}
+          aria-invalid={!valid}
+          aria-describedby="staff-table-hint"
+          onChange={(e) => {
+            setDraft(e.target.value)
+            const label = parseTableLabel(e.target.value)
+            if (label !== null) setTable(label)
+          }}
+        />
+      </label>
+      <span id="staff-table-hint" className={valid ? styles.muted : styles.error}>
+        {valid ? t.staff.tableHint : t.staff.tableInvalid}
+      </span>
+    </div>
   )
 }
 
@@ -166,6 +198,7 @@ export function StaffMenu() {
               {settings.kiosk ? t.staff.on : t.staff.off}
             </Button>
           </div>
+          <TableField />
         </section>
         <section className={styles.section}>
           <h3>{t.staff.data}</h3>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { useSettings } from './settings'
+import { applyTableParameter, parseTableLabel, useSettings } from './settings'
 
 /** Stores settings as an older version wrote them and loads them again. */
 async function loadVersion(version: number, state: object) {
@@ -26,5 +26,28 @@ describe('settings', () => {
     expect(useSettings.getState().tierDefaults.frechet).toBe('medium')
     useSettings.getState().setTierDefault('frechet', null)
     expect(useSettings.getState().tierDefaults).not.toHaveProperty('frechet')
+  })
+
+  it('reads a table label as tsp-boards does: letters, digits, space, _ and -, 1–12 characters', () => {
+    expect(parseTableLabel('1')).toBe('1')
+    expect(parseTableLabel('  Tür 2  ')).toBe('Tür 2')
+    expect(parseTableLabel('links_A-3')).toBe('links_A-3')
+    expect(parseTableLabel('abcdefghijkl')).toBe('abcdefghijkl')
+    expect(parseTableLabel('   ')).toBe('')
+    expect(parseTableLabel('abcdefghijklm')).toBeNull()
+    expect(parseTableLabel('1<b>')).toBeNull()
+    expect(parseTableLabel('a/b')).toBeNull()
+  })
+
+  it('keeps the table label from the address, clears it on an empty value and ignores an invalid one', () => {
+    applyTableParameter('?kiosk&table=1')
+    expect(useSettings.getState().table).toBe('1')
+    expect(JSON.parse(localStorage.getItem('rotp-settings') ?? '{}').state.table).toBe('1')
+    applyTableParameter('?kiosk')
+    expect(useSettings.getState().table).toBe('1')
+    applyTableParameter('?table=%3Cscript%3E')
+    expect(useSettings.getState().table).toBe('1')
+    applyTableParameter('?table=')
+    expect(useSettings.getState().table).toBe('')
   })
 })
