@@ -25,6 +25,31 @@
   color: var(--warn);
 }
 
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.field input {
+  width: 9em;
+  min-height: var(--hit);
+  padding: 4px 10px;
+  border: var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 1.1rem;
+  user-select: text;
+}
+
+/* In ink, bold: the orange of --warn is too light for small text on the card. */
+.field .error {
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
 .sections {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

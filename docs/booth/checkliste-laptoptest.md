@@ -38,14 +38,29 @@ Laptop: ____________________ Windows-Version: ____________ Chrome: ________ Fire
 - [ ] 90 s nichts tun: zurück zum Startbild, Sprache Deutsch.
 - [ ] Mit `Start-Stand-Firefox.cmd` (nach `Stop-Stand.cmd`) dasselbe kurz mit Firefox.
 
-## 3. Tastatur
+## 3. Bestenlisten und zweiter Bildschirm
+
+- [ ] Ein Level beenden: Es steht ohne Nachfrage unter dem Namen aus „Du spielst als …“ in der Liste,
+      hervorgehoben; „Nächste Person“ gibt einen neuen Namen und führt zur Karte.
+- [ ] Karte → „Bestenliste“: Die Liste des Levels steht dort.
+- [ ] Zweiter Bildschirm angeschlossen (Windows-Taste+P → „Erweitern“), Personalmenü → „Zweiter
+      Bildschirm“: Ein zweites Fenster zeigt „Bestenliste des Tages“ (Vollbild ohne Leiste? sonst F11);
+      Windows-Taste+Umschalt+→ schiebt es auf den zweiten Bildschirm. Wie es aufging (Vollbild, Fenster,
+      Tab im selben Fenster) notieren: ______ Klappt das zuverlässig, kann `Start-Stand.cmd` es künftig
+      selbst öffnen.
+- [ ] Ein weiteres Level beenden: Nach höchstens 10 s steht es auch auf dem zweiten Bildschirm.
+- [ ] Eine Zeile auf dem zweiten Bildschirm 1,5 s halten → „Entfernen“: weg, auch im Spielfenster; das
+      nächste beendete Spiel bringt sie nicht zurück.
+- [ ] Personalmenü → Tisch „1“: Karte, Listen und zweiter Bildschirm zeigen „Tisch 1“.
+
+## 4. Tastatur
 
 - [ ] Personalmenü → Tastentest: alle 9 Paare unter „Spieltasten zusammen erkannt“ grün: **A + L** und
       **W A S D** jeweils mit den Pfeiltasten (W+↑, S+↓, A+←, D+→, W+↓, S+↑, A+→, D+←).
 - [ ] „Gassi gehen“ zu zweit mit A und L gespielt; „Rasenmähen“ zu zweit mit WASD und Pfeiltasten.
 - [ ] Meiste gleichzeitig gehaltene Tasten: ______
 
-## 4. Maus und Touchpad
+## 5. Maus und Touchpad
 
 - [ ] „Licht ins Verlies“: Fackel setzen (Klick), ziehen, aus dem Verlies ziehen (weg).
 - [ ] „Erobere das Land“: Vorschau unter der Maus, Klick setzt eine Burg.
@@ -53,12 +68,12 @@ Laptop: ____________________ Windows-Version: ____________ Chrome: ________ Fire
 - [ ] Wischen mit zwei Fingern auf dem Touchpad blättert nicht zurück; Zusammenziehen zoomt nicht.
 - [ ] Strg+Mausrad: notieren, ob es zoomt (Strg+0 stellt zurück): ______
 
-## 5. Messen
+## 6. Messen
 
 - [ ] „Erobere das Land“ gegen „Schwer“ mit 10 Burgen, Theorie öffnen: Rechenzeit des Computerzugs unter
       200 ms (die ersten Züge sind die langsamsten): ______ ms
 
-## 6. Robust bleiben
+## 7. Robust bleiben
 
 - [ ] Alt+F4 im Browser: Nach etwa 5 s ist er wieder da.
 - [ ] F5 in einem Spiel: lädt neu, Bestenlisten bleiben.
@@ -67,7 +82,7 @@ Laptop: ____________________ Windows-Version: ____________ Chrome: ________ Fire
 - [ ] Vorher und nachher in Einstellungen → System → Bildschirm und Energie nachgesehen: Nach
       `Stop-Stand.cmd` stehen die alten Zeiten wieder da.
 
-## 7. Zwei Stunden allein (am Netzteil)
+## 8. Zwei Stunden allein (am Netzteil)
 
 - [ ] `Start-Stand.cmd`, Startbild laufen lassen, **2 Stunden** nichts anfassen. Start: ______ Ende: ______
 - [ ] Bildschirm blieb an, kein Sperrbildschirm, kein Bildschirmschoner, kein Neustart, keine
@@ -76,9 +91,9 @@ Laptop: ____________________ Windows-Version: ____________ Chrome: ________ Fire
 - [ ] Task-Manager: Arbeitsspeicher von Chrome am Anfang ______ MB, nach 2 h ______ MB.
 - [ ] 30 Minuten im Akkubetrieb: kein Energiesparmodus; Akkustand nach 30 min: ______ %
 
-## 8. Ersatz-Laptop
+## 9. Ersatz-Laptop
 
-- [ ] Abschnitte 1, 2 und 3 auch auf dem Ersatz-Laptop.
+- [ ] Abschnitte 1, 2, 3 und 4 auch auf dem Ersatz-Laptop.
 
 ## Notizen
 

@@ -1,4 +1,6 @@
 import type { ComponentType } from 'react'
+import type { BoardSpec } from '../../core/leaderboard'
+import type { Language } from '../i18n'
 
 /** The games on the start map, in map order. Each lives in `src/ui/games/<id>/` and `src/core/games/<id>/`. */
 export const GAME_IDS = ['art-gallery', 'voronoi', 'frechet', 'lawn-mowing', 'roads'] as const
@@ -52,4 +54,31 @@ const attractLoaders = new Map<string, () => Promise<AttractModule>>(
 
 export function attractLoader(id: GameId): (() => Promise<AttractModule>) | undefined {
   return attractLoaders.get(id)
+}
+
+/** A leaderboard as the overview shows it: titled as the game names the level, scores in its units. */
+export interface BoardInfo {
+  /** E.g. "Verlies 4 · Leicht", "Insel · 10 Burgen · Schwer", "Am Teich". */
+  title: string
+  spec: BoardSpec
+  format: (score: number) => string
+}
+
+export type BoardsModule = {
+  /** The list with this key (`<game>/…`) in this language; null for a key the game no longer has. */
+  describeBoard(key: string, language: Language): BoardInfo | null
+}
+
+/**
+ * Each game's `src/ui/games/<id>/boards.ts` names its leaderboards (board keys and titles), for the
+ * overview "Bestenliste des Tages". Loaded only there; a new set of levels only adds its keys and titles.
+ */
+const boardsModules = import.meta.glob<BoardsModule>('./*/boards.ts')
+
+const boardsLoaders = new Map<string, () => Promise<BoardsModule>>(
+  Object.entries(boardsModules).map(([path, load]) => [path.split('/')[1]!, load]),
+)
+
+export function boardsLoader(id: GameId): (() => Promise<BoardsModule>) | undefined {
+  return boardsLoaders.get(id)
 }

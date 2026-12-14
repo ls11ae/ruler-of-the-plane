@@ -20,13 +20,15 @@ import type { Vec2 } from '../../../core/geometry/types'
 import type { VoronoiLevel } from '../../../core/levels/schema'
 import { Button } from '../../components/Button'
 import { GameHeader } from '../../components/GameHeader'
+import { PlayScores } from '../../components/PlayScores'
 import { HowToOverlay } from '../../components/HowToOverlay'
 import { NextLabel } from '../../components/nextLabel'
 import { ResultScreen } from '../../components/ResultScreen'
-import { useLocalized, useT } from '../../i18n'
+import { useLanguage, useLocalized, useT } from '../../i18n'
 import { useLevel } from '../../levels'
 import { useBooth } from '../../shell/booth'
 import { useSuggestedTier, useTierMemory } from '../../shell/tiers'
+import { boardOf, describeBoard } from './boards'
 import { askAi } from './aiClient'
 import { AimControls, Ghost, type Aim, type PreviewInfo } from './Aim'
 import { GrowingCircles } from './Explanation'
@@ -85,6 +87,10 @@ function Match({
   const perPlayer = setup.castles
   const minDist = minDistance(map, perPlayer)
   const vsComputer = setup.opponent === 'computer'
+  // Today's list of this map, castles and strength (only against the computer).
+  const language = useLanguage()
+  const board = vsComputer ? boardOf(level.id, perPlayer, aiLevel) : null
+  const list = board ? describeBoard(board, language) : null
   const names: [string, string] = vsComputer
     ? [t.names.you, t.names.computer]
     : [t.names.blue, t.names.orange]
@@ -339,6 +345,7 @@ function Match({
             onClose={() => setTheory(false)}
           />
         )}
+        {!theory && board && list && <PlayScores board={board} spec={list.spec} format={list.format} />}
       </main>
       <footer className={styles.footer}>
         {status && (
@@ -385,13 +392,8 @@ function Match({
             setTheory(true)
           }}
           leaderboard={
-            vsComputer
-              ? {
-                  board: `${level.id}/${perPlayer}/${aiLevel}`,
-                  spec: { higherIsBetter: true },
-                  score: exact.scores[0].total,
-                  format: t.result.score,
-                }
+            board && list
+              ? { board, spec: list.spec, score: exact.scores[0].total, format: list.format }
               : undefined
           }
           onAgain={onNew}

@@ -17,6 +17,12 @@ Was der Start tut:
     Bildschirmschoner ab; Stop-Stand.cmd stellt alles wieder zurück,
   - öffnet den Browser wieder, wenn ihn jemand schließt (Alt+F4).
 
+Zweiter Bildschirm mit der "Bestenliste des Tages" (Windows-Taste+P -> "Erweitern"):
+  Personalmenü -> "Zweiter Bildschirm" öffnet sie in einem zweiten Fenster; das mit
+  Windows-Taste+Umschalt+Pfeil rechts auf den zweiten Bildschirm schieben und wieder
+  ins Spiel klicken.
+Zwei Laptops nebeneinander: Personalmenü -> Tisch "1" bzw. "2".
+
 Bestenlisten, Personalmenü-Einstellungen und Browser-Profile liegen in
   %LOCALAPPDATA%\RulerOfThePlane
 (dort auch die Protokolle start.log und server.log, falls etwas hängt).

@@ -1427,3 +1427,123 @@ Kevin played "Straßenbau" and "Rasenmähen" again and decided the following on 
   lead to a solved network from every start; the smoke test plays all of it. Alternatives: a length rule
   with the angle check only for settling (the 1 % look-alike Kevin rejected); comparing shapes by the
   hints' distance matching (a player's junction far off its spot would count as another shape).
+
+### Kiosk leaderboards (2026-12-14)
+
+Kevin decided on 2026-12-14 that the kiosk mode gets the leaderboard experience of tsp-boards' event mode
+(`#kiosk`), which worked well at its booth, while keeping the attract screen, the 90 s timeout, the staff
+menu and the key test. The code is a re-implementation (no files copied).
+
+- **2026-12-14 (agreed by Kevin 2026-12-14) Names are assigned automatically.** Every visitor plays as one
+  of the 32 nicknames plus a number 1–99 ("Kluge Eule 7", stored as nickname id and number, so it shows in
+  the current language). The name is drawn avoiding the names already on today's lists of this device (50
+  random draws, then any; `drawName`, `todaysNames` in `src/core/leaderboard.ts`). "Anderer Name" draws a
+  new one at any time; entries already made keep their name. In kiosk mode every visitor gets a new name:
+  the per-visitor reset now hangs on a visitor counter (`useUi.visitor`, raised when the attract screen
+  shows: at kiosk start-up, after the 90 s timeout, and by "Nächste Person"), which the tiers, the games'
+  progress and the name all follow. Outside kiosk mode the device keeps its name until "Anderer Name". The
+  name picker, "Wieder als …", the lucky-number stepper and "Ohne Eintrag weiter" are gone (replaces
+  2026-10-16 "Leaderboard names: remembered, all reachable, optional lucky number"). Alternatives: animal
+  names as in tsp-boards (this app has its own 32 nicknames); a name typed by the visitor (moderation).
+- **2026-12-14 (agreed by Kevin 2026-12-14) Everyone is on the list.** A finished game is recorded as soon
+  as the result shows, under the current name, without a dialog, on the conditions of before (solved
+  dungeon; finished game against the computer, also lost or drawn; finished walk; finished lawn; solved
+  fixed map; no lists for two players, the sandbox, "Schätz die Leine" and random villages). One entry per
+  name, list and day: a strictly better result replaces it, an equal or worse one is not stored and the
+  result says "Heute warst du schon besser: Der Eintrag von Kluge Eule 7 bleibt." (an equal one, also the
+  same result shown again, reads "Eingetragen als …"). All of today's entries are kept, at most 300 per
+  list (the worst dropped); earlier days are dropped on the next write. The result shows the best ten with
+  the visitor's row highlighted and, outside the ten, "…" and their place below ("14. Kluge Eule 7").
+  Ranking and ties as before (local day; equal scores: the earlier entry first). The recording is in the
+  shared result panel, so a game only names its board key and score (a later set such as "Umwege" needs
+  nothing else, plus a board title for the overview).
+- **2026-12-14 (agreed by Kevin 2026-12-14) Two windows of one browser profile stay consistent.** The game
+  window and the overview window share `rotp-booth` in local storage. Every write (record, remove, new
+  name, the staff menu's resets) first reads the stored state again (zustand's synchronous
+  `persist.rehydrate()`) and changes that, never a copy from memory, so a removal in the other window
+  cannot come back (tsp-boards writes its copy from memory and has this bug); a `storage` event from the
+  other window rehydrates too. `rotp-booth` version 2 migrates version 1, keeping today's entries and the
+  name. Alternatives: BroadcastChannel (local storage already carries the data and its event).
+- **2026-12-14 (agreed by Kevin 2026-12-14) The list while playing.** Every game shows today's list of the
+  level (or setup) being played: the name line "Du spielst als Kluge Eule 7 · Anderer Name" and the best
+  ten, live (the booth store follows the other window's storage events). On landscape screens it is a
+  column of 250 px (210 px below 1100 px width) at the right of the board, in every game the last part of
+  the main row (`PlayScores` in `src/ui/components/PlayScores.tsx`); the boards are limited by the height
+  at 1280 × 800 and 1366 × 768, so they keep their size or lose little ("Erobere das Land", "Gassi gehen"
+  with its following camera), and nothing scrolls. While the theory panel is open (also at the right) the
+  list steps aside. On portrait screens (phones) a bar below the board shows the name and a button
+  "Bestenliste" that opens the list in a dialog. Setups without a list (two players, own paths, random
+  villages, "Schätz die Leine") show none. Alternatives: the list below the board on laptops (the boards
+  are height-limited, so it would shrink them); a button in the header on phones (the header's button row
+  is full in "Licht ins Verlies").
+- **2026-12-14 Board titles per game** (for the overview). Each game's `boards.ts` names its lists
+  (`describeBoard(key, language)`: title, ranking, score format), discovered through the game registry
+  like the games and demos, and the game uses the same module for its board keys, so a list shown while
+  playing, recorded and titled cannot disagree. Titles as the game names the level: "Verlies 4 · Mittel"
+  (the picker numbers the dungeons per tier), "Insel · 10 Burgen · Schwer", "Am Teich", "Im Wald ·
+  Laternenpfahl", "Rasen 3 · zwei Mäher", "Von Ort zu Ort 1", "Kreuzungen 2", "Zwei Sorten 4" (the set's
+  name, also for the first set, whose subtitle says "Karte 1 von 8"). A key a game no longer has (an
+  orphaned map) has no title and is left out of the overview. A new set (e.g. "Umwege") adds its ids to
+  `SETS` and its name to the texts; nothing else.
+- **2026-12-14 (agreed by Kevin 2026-12-14) "Bestenliste des Tages".** A new screen `#/bestenliste` shows
+  every list with entries today, grouped by game in map order, each titled as its game names the level,
+  the best five each, the most recently active lists first within a game, and the "Mensch gegen Maschine
+  (heute)" counter in the header; an empty day says "Heute hat noch niemand gespielt. Die erste
+  Bestenliste wartet!". The current name's rows are highlighted. It reads the lists again on storage
+  events and every 10 s (also the day). From the start map: a dashed card "Bestenliste · Alle Listen von
+  heute" below the compass in landscape (mirroring "Alte Ruinen"; the top right has no room beside the
+  title, the bottom right is "Rundreise"), a button among the controls in portrait, where the full-screen
+  button becomes an icon to make room (the row is anchored at its right end now). The full-screen button
+  is gone in kiosk mode (the booth browser runs in kiosk mode, full screen already).
+- **2026-12-14 (agreed by Kevin 2026-12-14) The second screen `?scoreboard`.** With this URL parameter
+  (combinable with `?table`) the window shows only the overview, large (the text scales with the window
+  height), for a monitor beside the booth: no idle timeout, no attract screen, no navigation, no name of
+  its own (it never writes the lists, except a removal). The lists are cards of equal height (game, title,
+  best five) in a grid that fills the screen; when not all fit, pages of as many as fit turn every 18 s
+  ("Seite 1 von 2"). 1920 × 1080 and 1280 × 800 hold nine cards per page. The parameter is not stored
+  (unlike `?kiosk`), so the game window of the same profile stays a game window. The attract screen
+  shows the same grid as an extra slide of 15 s after the demos when there are entries today ("Bestenliste
+  des Tages · Wer war heute am besten?" in the band; pages turn after 7.5 s). Alternatives: a scrolling
+  list on the second screen (unreadable from a distance while it moves); the overview on the attract
+  screen instead of one demo (the demos are the draw).
+- **2026-12-14 (agreed by Kevin 2026-12-14) "Nächste Person"** (kiosk mode only). A button on the start
+  map (the first of the controls; the full-screen button is not shown in kiosk mode) and a small dashed
+  button beside "‹ Karte" in every game's header end the visit: the start map in German and the attract
+  screen's per-visitor reset (tiers, game progress, a new name), without the attract screen
+  (`endVisit` in `src/ui/shell/visit.ts`, which the 90 s timeout uses too, then with the attract screen).
+  Language back to German as after the timeout: the next visitor starts where every visitor starts. In
+  the header it fits beside the titles at 1280 × 800 and 1366 × 768, except in "Gassi gehen" at 1280,
+  whose long subtitle moves the status to a line of its own (the board stays fully playable, 37 px lower).
+- **2026-12-14 (agreed by Kevin 2026-12-14) Table label `?table=<label>`.** For two laptops side by side:
+  `?table=1` shows "Tisch 1" as an ink badge after the start map's subtitle, in the list headings
+  ("Bestenliste heute – Tisch 1") and on the overview and the second screen ("Bestenliste des Tages –
+  Tisch 1"). The label follows tsp-boards' rule (letters, digits, space, `_` and `-`, 1–12 characters,
+  trimmed); an invalid label changes nothing, an empty one (`?table=`) clears it. Unlike in tsp-boards it is
+  stored in the settings, so a reload of the booth window keeps it, and the staff menu (section "Kiosk-
+  Modus") has a field for it. Display only: both laptops keep their own lists (each its own browser
+  profile). The attract screen's band keeps the plain "Bestenliste des Tages" (its title font has no room).
+  Alternatives: the label only from the address, as in tsp-boards (a reload without it would lose it); a
+  place of its own on the map (none is free in portrait).
+- **2026-12-14 (agreed by Kevin 2026-12-14) Removing an entry.** The staff hold a row for 1.5 s, or focus
+  it (every row of a list is focusable) and press Shift+Delete; a confirmation „Kluge Eule 7“ aus der
+  Bestenliste entfernen? repeats the row and offers "Entfernen" and "Abbrechen" (the focus starts on
+  "Abbrechen"; Escape cancels). It removes that one entry by value, after reading the stored lists again,
+  so an entry another window added meanwhile stays. It works in every list view: while playing, on the
+  result screen, on the overview and on the second screen (whose pages stand still while the question is
+  open); not on the attract screen, where any touch wakes the app. No PIN, as in tsp-boards: the booth is
+  staffed, and the confirmation keeps it from happening by accident. "Bestenlisten löschen" in the staff
+  menu stays. The confirmation is one dialog for the whole app (`RemoveEntryDialog`, a small store
+  `removal.ts`), so it survives the second screen turning a page; Escape now closes only the latest of two
+  open overlays (shared `Overlay`). Alternatives: a PIN (slows the staff down at a busy booth); a
+  remove button on every row (visitors would press it).
+- **2026-12-14 The second screen at the booth: a button in the staff menu, moved by hand.** The staff
+  menu's "Zweiter Bildschirm" opens `?scoreboard` with `window.open` in a window of its own: the same
+  browser profile, so the same lists, with no command line to type; the staff move it to the second
+  monitor with Windows+Shift+Right arrow (F11 if it is not full screen). As a fallback the booth README
+  gives the `Win+R` command that hands the address to the running kiosk Chrome. `Start-Stand.cmd` does
+  not open it: a second window of the running kiosk Chrome cannot be placed on a given monitor from the
+  command line (the running browser takes over the command line and ignores `--window-position`), and
+  whether it opens full screen can only be tried on the booth laptops; the laptop checklist asks how it
+  opened, so a later release can add an option. Alternatives: a second Chrome with a copy of the profile
+  (two profiles never see each other's lists); the Window Management API (asks for a permission, which
+  the stand's Chrome denies); a `.cmd` in the package (untested on Windows, and a fixed port).

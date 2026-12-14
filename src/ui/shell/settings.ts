@@ -17,14 +17,20 @@ export interface Settings {
    * computer's strength.
    */
   tierDefaults: Partial<Record<GameId, Tier>>
+  /**
+   * The booth table's label ("1" shows as "Tisch 1") on the start map and in the leaderboards' headings,
+   * when two laptops stand side by side; '' for none. Display only.
+   */
+  table: string
   setLanguage(language: Language): void
   setKiosk(kiosk: boolean): void
   setGameEnabled(id: GameId, enabled: boolean): void
   /** null: no suggestion (the tier screen starts with "Leicht"). */
   setTierDefault(id: GameId, tier: Tier | null): void
+  setTable(table: string): void
 }
 
-type Stored = Pick<Settings, 'language' | 'kiosk' | 'disabledGames' | 'tierDefaults'>
+type Stored = Pick<Settings, 'language' | 'kiosk' | 'disabledGames' | 'tierDefaults' | 'table'>
 
 export const useSettings = create<Settings>()(
   persist(
@@ -33,6 +39,7 @@ export const useSettings = create<Settings>()(
       kiosk: false,
       disabledGames: [],
       tierDefaults: {},
+      table: '',
       setLanguage: (language) => set({ language }),
       setKiosk: (kiosk) => set({ kiosk }),
       setGameEnabled: (id, enabled) =>
@@ -48,16 +55,18 @@ export const useSettings = create<Settings>()(
           else delete tierDefaults[id]
           return { tierDefaults }
         }),
+      setTable: (table) => set({ table }),
     }),
     {
       name: 'rotp-settings',
       version: 2,
       storage: persistStorage,
-      partialize: ({ language, kiosk, disabledGames, tierDefaults }): Stored => ({
+      partialize: ({ language, kiosk, disabledGames, tierDefaults, table }): Stored => ({
         language,
         kiosk,
         disabledGames,
         tierDefaults,
+        table,
       }),
       // Version 1 had one difficulty for the computer opponents ("normal" by default), used only by
       // "Erobere das Land": "easy" or "hard" (changed by the staff) becomes its suggested tier.
@@ -79,4 +88,25 @@ export function applyKioskParameter(search: string): void {
   const value = new URLSearchParams(search).get('kiosk')
   if (value === null) return
   useSettings.getState().setKiosk(value !== '0' && value !== 'false')
+}
+
+/** A table label: letters, digits, spaces, _ and -, 1–12 characters (as in tsp-boards). */
+const TABLE_LABEL = /^[\p{L}\p{N} _-]{1,12}$/u
+
+/** A table label as typed or given in the address: the trimmed label, '' to clear it, null if not valid. */
+export function parseTableLabel(raw: string): string | null {
+  const label = raw.trim()
+  if (label === '') return ''
+  return TABLE_LABEL.test(label) ? label : null
+}
+
+/**
+ * `?table=1` labels this laptop "Tisch 1" and keeps the label (a reload keeps it); `?table=` clears it; a
+ * label that is not valid changes nothing.
+ */
+export function applyTableParameter(search: string): void {
+  const value = new URLSearchParams(search).get('table')
+  if (value === null) return
+  const label = parseTableLabel(value)
+  if (label !== null) useSettings.getState().setTable(label)
 }

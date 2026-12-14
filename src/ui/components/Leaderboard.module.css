@@ -9,6 +9,22 @@
   font-size: 1.35rem;
 }
 
+.note {
+  margin: 0;
+}
+
+.nameLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.nameLine strong,
+.playBar strong {
+  white-space: nowrap;
+}
+
 .list {
   margin: 0;
   padding: 0;
@@ -30,6 +46,11 @@
   outline: 2px solid var(--ink);
 }
 
+.list .gap {
+  padding-left: 2.2em;
+  color: var(--ink-soft);
+}
+
 .rank {
   min-width: 1.6em;
   text-align: right;
@@ -37,16 +58,16 @@
 }
 
 .name {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.names {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.score {
+  white-space: nowrap;
 }
 
 .empty {
+  margin: 0;
   color: var(--ink-soft);
 }
 
@@ -57,39 +78,77 @@
   }
 }
 
-.pickRow {
+/* The list while playing: a column at the right of the board. */
+.play {
+  width: 250px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  padding: 10px 12px 12px;
+  border-left: 3px solid var(--ink);
+  background: var(--paper);
+  container-type: inline-size;
+}
+
+.play h2 {
+  font-size: 1.25rem;
+}
+
+.play .list li {
+  padding: 1px 4px;
+  gap: 0 8px;
+}
+
+/* Narrow lists: the score goes below the name when both do not fit. */
+.list li {
+  flex-wrap: wrap;
+}
+
+.score {
+  margin-left: auto;
+}
+
+/* Portrait screens: the name and a button below the board. */
+.playBar {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 14px;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 6px 12px;
+  border-top: 2px solid var(--ink);
+  background: var(--paper);
 }
 
-.lucky {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+@media (max-width: 1100px) {
+  .play {
+    width: 210px;
+  }
 }
 
-.luckyInput {
-  width: 3.2em;
-  min-height: var(--hit);
-  padding: 0 4px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: var(--card);
-  text-align: center;
-  user-select: text;
-  -webkit-user-select: text;
+/* Rows the staff can remove (long press, Shift+Delete): no text selection or callout on a long touch. */
+.removable li {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.luckyInput::placeholder {
-  color: var(--ink-soft);
-  font-size: 0.85em;
+.removable li:focus-visible {
+  outline-offset: -3px;
 }
 
-.page {
-  margin-left: 0.4em;
-  color: var(--ink-soft);
-  font-size: 0.85em;
+.removable:focus {
+  outline: none;
+}
+
+/* The confirmation of a removal, and the row it asks about. */
+.removeCard {
+  --card-width: 640px;
+}
+
+.removeRow {
+  font-size: 1.2rem;
 }

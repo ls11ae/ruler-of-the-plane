@@ -155,24 +155,39 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
   - n = 3: 3 Sterne von 3
   - n = 1: 1 Stern von 3
 
+### visit
+
+- `visit.next`: Nächste Person
+
+### table
+
+- `table.label(name)`:
+  - name = „Kluge Eule“: Tisch Kluge Eule
+
+### overview
+
+- `overview.title`: Bestenliste des Tages
+- `overview.place.name`: Bestenliste
+- `overview.place.tagline`: Alle Listen von heute
+- `overview.empty`: Heute hat noch niemand gespielt. Die erste Bestenliste wartet!
+- `overview.page(i, n)`:
+  - i = 2, n = 6: Seite 2 von 6
+
 ### leaderboard
 
 - `leaderboard.title`: Bestenliste heute
 - `leaderboard.empty`: Heute noch kein Eintrag. Sei die oder der Erste!
-- `leaderboard.pickName`: Trag dich ein: Wähle einen Namen
-- `leaderboard.otherNames`: Andere Namen
-- `leaderboard.page(page, pages)`:
-  - page = 1, pages = 3: 1/3
-- `leaderboard.again(name)`:
-  - name = „Kluge Eule“: Wieder als Kluge Eule
-- `leaderboard.lucky`: Glückszahl
-- `leaderboard.luckyNone`: keine
-- `leaderboard.luckyLess`: Glückszahl kleiner
-- `leaderboard.luckyMore`: Glückszahl größer
-- `leaderboard.skip`: Ohne Eintrag weiter
-- `leaderboard.rank(n)`:
-  - n = 6: Platz 6
-- `leaderboard.you`: du
+- `leaderboard.playingAs`: Du spielst als
+- `leaderboard.show`: Bestenliste
+- `leaderboard.otherName`: Anderer Name
+- `leaderboard.recorded(name)`:
+  - name = „Kluge Eule“: Eingetragen als Kluge Eule.
+- `leaderboard.kept(name)`:
+  - name = „Kluge Eule“: Heute warst du schon besser: Der Eintrag von Kluge Eule bleibt.
+- `leaderboard.removeAsk(name)`:
+  - name = „Kluge Eule“: „Kluge Eule“ aus der Bestenliste entfernen?
+- `leaderboard.remove`: Entfernen
+- `leaderboard.cancel`: Abbrechen
 
 ### versus
 
@@ -183,6 +198,7 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 
 ### attract
 
+- `attract.overview`: Wer war heute am besten?
 - `attract.prompt`: Klick, tipp oder drück eine Taste!
 - `attract.come`: Komm spielen!
 
@@ -201,6 +217,11 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 - `staff.difficultyHint`: Vorschlag je Spiel, bis Besucher selbst wählen; nochmal klicken: kein Vorschlag.
 - `staff.kiosk`: Kiosk-Modus
 - `staff.kioskHint`: Nach 90 s ohne Eingabe zurück zum Startbild; Sprache wieder Deutsch.
+- `staff.table`: Tisch
+- `staff.tableHint`: Für zwei Laptops nebeneinander, z. B. „1“: zeigt „Tisch 1“ über den Bestenlisten. Leer: kein Tisch.
+- `staff.tableInvalid`: Nur Buchstaben, Ziffern, Leerzeichen, \_ und -, höchstens 12 Zeichen.
+- `staff.scoreboard`: Zweiter Bildschirm
+- `staff.scoreboardHint`: Die „Bestenliste des Tages“ groß in einem eigenen Fenster: mit Windows-Taste+Umschalt+Pfeil rechts auf den zweiten Bildschirm schieben.
 - `staff.data`: Daten
 - `staff.resetLeaderboards`: Bestenlisten löschen
 - `staff.resetVersus`: Mensch gegen Maschine auf 0 : 0
@@ -399,6 +420,8 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 - `subtitleOver(computer)`:
   - computer = „Mittel“: Du gegen den Computer (Mittel) · Spiel vorbei
   - computer = null: Zwei Spieler · Spiel vorbei
+- `boardTitle(map, castles, tier)`:
+  - map = „Insel“, castles = 3, tier = „Mittel“: Insel · 3 Burgen · Mittel
 - `land(points)`:
   - points = 34: 34 Land
 - `bonus(bonus, cities, mines)`:
@@ -846,6 +869,9 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 - `subtitle(lawn, cutters)`:
   - lawn = 3, cutters = 2: Rasen 3 · zwei Mäher · nach CG:SHOP 2027
   - lawn = 3, cutters = 1: Rasen 3 · ein Mäher · nach CG:SHOP 2027
+- `boardTitle(lawn, cutters)`:
+  - lawn = 3, cutters = 2: Rasen 3 · zwei Mäher
+  - lawn = 3, cutters = 1: Rasen 3 · ein Mäher
 - `lawnCard(n)`:
   - n = 3: Rasen 3
 - `cells(n)`:

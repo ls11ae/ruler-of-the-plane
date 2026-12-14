@@ -81,3 +81,58 @@ export async function startGame(page: Page, game: string, tier = 'Leicht') {
   await page.goto(`./#/play/${game}`)
   await chooseTier(page, tier)
 }
+
+/** Entries for today's leaderboards, per board key; the first is the oldest. */
+export type SeedBoards = Record<string, { name: string; number: number; score: number }[]>
+
+/**
+ * Stores today's leaderboards as the app keeps them (`rotp-booth`, version 2) and reloads the page. The
+ * device's name is left to the app, which draws one.
+ */
+export async function seedLeaderboards(page: Page, boards: SeedBoards) {
+  await page.evaluate((boards) => {
+    const d = new Date()
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const stored = Object.fromEntries(
+      Object.entries(boards).map(([key, entries]) => [
+        key,
+        entries.map((e, i) => ({ ...e, day, at: Date.now() - (entries.length - i) * 60_000 })),
+      ]),
+    )
+    localStorage.setItem('rotp-booth', JSON.stringify({ state: { boards: stored }, version: 2 }))
+  }, boards)
+  await page.reload()
+}
+
+/** Screen position of a point in level coordinates on the board of a game (it may be turned by 90°). */
+export async function boardPoint(page: Page, x: number, y: number) {
+  return page
+    .locator('svg[role=img] > g')
+    .first()
+    .evaluate(
+      (g, [x, y]) => {
+        const p = new DOMPoint(x, y).matrixTransform((g as SVGGElement).getScreenCTM()!)
+        return { x: p.x, y: p.y }
+      },
+      [x, y],
+    )
+}
+
+/**
+ * Lights the first dungeon of "Licht ins Verlies" ("Leicht", agLevel3_2) with two torches, from its tier
+ * screen or from the board, and waits for the result.
+ */
+export async function lightFirstDungeon(page: Page, phone: boolean) {
+  await expect(page.getByText('Fackeln: 0', { exact: true })).toBeVisible()
+  for (const [x, y] of [
+    [2.35, -2.79],
+    [1.37, 1.83],
+  ] as const) {
+    const p = await boardPoint(page, x, y)
+    if (phone) await page.touchscreen.tap(p.x, p.y)
+    else await page.mouse.click(p.x, p.y)
+  }
+  const result = page.getByRole('dialog', { name: 'Geschafft!' })
+  await expect(result).toBeVisible()
+  return result
+}

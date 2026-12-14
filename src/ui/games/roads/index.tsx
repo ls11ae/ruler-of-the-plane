@@ -58,13 +58,15 @@ import type {
 import { Board } from '../../components/Board'
 import { Button } from '../../components/Button'
 import { GameHeader } from '../../components/GameHeader'
+import { PlayScores } from '../../components/PlayScores'
 import { HowToOverlay } from '../../components/HowToOverlay'
 import { NextLabel } from '../../components/nextLabel'
 import { ResultScreen } from '../../components/ResultScreen'
-import { useLocalized, useT } from '../../i18n'
+import { useLanguage, useLocalized, useT } from '../../i18n'
 import { useAnimationFrame } from '../../input/hooks'
 import { useLevel } from '../../levels'
 import { useTierMemory } from '../../shell/tiers'
+import { boardOf, describeBoard } from './boards'
 import { HowToAnimation } from './HowToAnimation'
 import { de, type RoadsTexts } from './i18n.de'
 import { en } from './i18n.en'
@@ -169,6 +171,10 @@ function Frame(props: FrameProps) {
   const touch = useMedia('(pointer: coarse)')
   const narrow = useMedia('(max-width: 720px)')
   const { won } = round
+  // Today's list of a fixed map (random villages have none).
+  const language = useLanguage()
+  const board = levelId ? boardOf(levelId) : null
+  const list = board ? describeBoard(board, language) : null
   return (
     <div className={styles.game}>
       <GameHeader
@@ -212,6 +218,7 @@ function Frame(props: FrameProps) {
           </Board>
         </div>
         {theory && props.panel}
+        {!theory && board && list && <PlayScores board={board} spec={list.spec} format={list.format} />}
       </main>
       {/* The footer explains the controls, or shows the hint (where it covers no place on the map). */}
       <footer className={styles.footer} data-hint={notice ? true : undefined}>
@@ -253,14 +260,12 @@ function Frame(props: FrameProps) {
             setTheory(true)
           }}
           leaderboard={
-            levelId
+            board && list
               ? {
-                  board: levelId.startsWith('roads/')
-                    ? levelId
-                    : `roads/${levelId.replace('kings-taxes/', '')}`,
-                  spec: { higherIsBetter: false },
+                  board,
+                  spec: list.spec,
                   score: leaderboardScore(won.seconds, won.hints),
-                  format: (score) => t.time(score),
+                  format: list.format,
                 }
               : undefined
           }

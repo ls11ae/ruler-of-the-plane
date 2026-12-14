@@ -4,6 +4,9 @@ export const en: LawnTexts = {
   title: 'Mow the Lawn',
   subtitle: (lawn: number, cutters: number) =>
     `Lawn ${lawn} · ${cutters === 1 ? 'one mower' : 'two mowers'} · after CG:SHOP 2027`,
+  /** A leaderboard's title in the overview. */
+  boardTitle: (lawn: number, cutters: number) =>
+    `Lawn ${lawn} · ${cutters === 1 ? 'one mower' : 'two mowers'}`,
   lawns: {
     lawn1: 'Front Garden',
     lawn2: 'Garden Paths',

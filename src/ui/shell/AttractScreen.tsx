@@ -4,6 +4,8 @@ import { VersusCounter } from '../components/VersusCounter'
 import { attractLoader, GAME_IDS, type AttractProps, type GameId } from '../games/registry'
 import { useT } from '../i18n'
 import styles from './AttractScreen.module.css'
+import { OverviewSlide } from './Overview'
+import { useTodaysLists } from './todaysLists'
 import { useGameStates } from './places'
 import { useUi } from './ui'
 
@@ -11,6 +13,10 @@ import { useUi } from './ui'
 const MAX_DEMO_MS = 40_000
 /** A game without a demo (or with a failed one) is shown this long, with its name only. */
 const NO_DEMO_MS = 6_000
+/** After the demos, today's leaderboards (when there are any) are shown this long. */
+export const OVERVIEW_SLIDE_MS = 15_000
+/** The overview's slot among the games. */
+const OVERVIEW = 'overview'
 
 /** The games' attract demos (optional `attract.tsx`), loaded on demand. */
 const DEMOS = new Map<GameId, (props: AttractProps) => ReactElement>(
@@ -38,28 +44,33 @@ class Quiet extends Component<{ children: ReactNode; onFail: () => void }, { fai
 
 /**
  * Kiosk attract screen after 90 s without input: the games' demos in turn (each tells its story in
- * about 20–30 s), with the game's name, "Komm spielen!" and the "Mensch gegen Maschine" tally below.
- * Any click, tap or key leads to the start map (on click, not on pointerdown, so the click does not
- * land on the map below).
+ * about 20–30 s), then today's leaderboards (when there are any), with the game's name, "Komm spielen!"
+ * and the "Mensch gegen Maschine" tally below. Any click, tap or key leads to the start map (on click,
+ * not on pointerdown, so the click does not land on the map below).
  */
 export function AttractScreen() {
   const t = useT()
   const hide = useUi((s) => s.hideAttract)
   const states = useGameStates()
+  const games = useTodaysLists()
+  const lists = games?.flatMap((g) => g.lists) ?? []
   const open = GAME_IDS.filter((id) => states[id] === 'open')
-  const shown = open.length ? open : GAME_IDS
+  const shown: (GameId | typeof OVERVIEW)[] = [...(open.length ? open : GAME_IDS)]
+  if (lists.length > 0) shown.push(OVERVIEW)
   const [slot, setSlot] = useState(0)
   const [failed, setFailed] = useState<number | null>(null)
-  const game = shown[slot % shown.length]!
+  const item = shown[slot % shown.length]!
+  const game = item === OVERVIEW ? null : item
   const round = Math.floor(slot / shown.length)
-  const demo = states[game] === 'open' && failed !== slot ? DEMOS.get(game) : undefined
+  const demo = game && states[game] === 'open' && failed !== slot ? DEMOS.get(game) : undefined
   // Moves on from this slot only (a late call of an earlier demo changes nothing).
   const done = (from: number) => () => setSlot((s) => (s === from ? s + 1 : s))
+  const ms = !game ? OVERVIEW_SLIDE_MS : demo ? MAX_DEMO_MS : NO_DEMO_MS
 
   useEffect(() => {
-    const timer = window.setTimeout(done(slot), demo ? MAX_DEMO_MS : NO_DEMO_MS)
+    const timer = window.setTimeout(done(slot), ms)
     return () => window.clearTimeout(timer)
-  }, [slot, demo])
+  }, [slot, ms])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -72,8 +83,10 @@ export function AttractScreen() {
 
   return (
     <div className={styles.screen} role="dialog" aria-label={t.start.title} onClick={hide}>
-      <div className={styles.stage} aria-hidden="true" data-demo={game} data-slot={slot}>
-        {demo ? (
+      <div className={styles.stage} aria-hidden="true" data-demo={item} data-slot={slot}>
+        {!game ? (
+          <OverviewSlide lists={lists} />
+        ) : demo ? (
           <Quiet key={slot} onFail={() => setFailed(slot)}>
             <Suspense fallback={null}>{demo({ round, onDone: done(slot) })}</Suspense>
           </Quiet>
@@ -86,8 +99,8 @@ export function AttractScreen() {
         <div className={styles.names}>
           <h1 className={styles.title}>{t.start.title}</h1>
           <div key={slot} className={styles.game}>
-            <strong>{t.places[game].name}</strong>
-            <span>{t.places[game].tagline}</span>
+            <strong>{game ? t.places[game].name : t.overview.title}</strong>
+            <span>{game ? t.places[game].tagline : t.attract.overview}</span>
           </div>
         </div>
         <div className={styles.call}>

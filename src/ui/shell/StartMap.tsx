@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { cartography } from '../art/cartography'
 import { Button, LinkButton } from '../components/Button'
+import { useTableLabel } from '../components/leaderboardHooks'
 import { GAME_IDS } from '../games/registry'
 import { useT } from '../i18n'
 import { usePointerGesture } from '../input/hooks'
@@ -12,6 +13,7 @@ import { hrefFor } from './router'
 import { useSettings } from './settings'
 import styles from './StartMap.module.css'
 import { useUi } from './ui'
+import { endVisit } from './visit'
 import { useFullscreen } from './useFullscreen'
 import { useLayout } from './useLayout'
 
@@ -46,6 +48,16 @@ function Compass({ layout }: { layout: MapLayout }) {
   )
 }
 
+/** Four corners: full screen (or, when active, the window again). */
+function FullscreenIcon({ active }: { active: boolean }) {
+  const corner = active ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'
+  return (
+    <svg className={styles.fullscreenIcon} viewBox="0 0 24 24" aria-hidden="true">
+      <path d={corner} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /** The start screen: a parchment map of the kingdom with one labelled place per game. */
 export function StartMap() {
   const t = useT()
@@ -56,6 +68,7 @@ export function StartMap() {
   const language = useSettings((s) => s.language)
   const setLanguage = useSettings((s) => s.setLanguage)
   const kiosk = useSettings((s) => s.kiosk)
+  const table = useTableLabel()
   const attract = useUi((s) => s.attract)
   const [legal, setLegal] = useState(false)
   const [attractSeen, setAttractSeen] = useState(attract)
@@ -131,6 +144,9 @@ export function StartMap() {
       {t.credits.open}
     </LinkButton>
   )
+  // Today's leaderboards: a card on the map, or (portrait) a button among the controls.
+  const scoresHref = hrefFor({ name: 'scores' })
+  const portrait = layoutName === 'portrait'
 
   return (
     <main className={styles.screen}>
@@ -142,8 +158,17 @@ export function StartMap() {
         </h1>
         <p className={`${styles.anchored} ${styles.subtitle}`} style={at(layout, layout.subtitle)}>
           {t.start.subtitle}
+          {table && (
+            <>
+              {' '}
+              <span className={styles.table} data-testid="table-label">
+                {table}
+              </span>
+            </>
+          )}
         </p>
         <div className={`${styles.anchored} ${styles.controls}`} style={at(layout, layout.controls)}>
+          {kiosk && <Button onClick={() => endVisit({ attract: false })}>{t.visit.next}</Button>}
           <Button
             className={styles.languages}
             aria-label={`DE·EN – ${t.language.switch}`}
@@ -151,13 +176,36 @@ export function StartMap() {
           >
             <span aria-current={language === 'de'}>DE</span>·<span aria-current={language === 'en'}>EN</span>
           </Button>
-          {fullscreen.supported && (
-            <Button onClick={fullscreen.toggle}>
-              {fullscreen.active ? t.start.exitFullscreen : t.start.fullscreen}
+          {/* The booth's browser runs in kiosk mode: full screen already. */}
+          {fullscreen.supported && !kiosk && (
+            <Button
+              onClick={fullscreen.toggle}
+              aria-label={
+                portrait ? (fullscreen.active ? t.start.exitFullscreen : t.start.fullscreen) : undefined
+              }
+            >
+              {portrait ? (
+                <FullscreenIcon active={fullscreen.active} />
+              ) : fullscreen.active ? (
+                t.start.exitFullscreen
+              ) : (
+                t.start.fullscreen
+              )}
             </Button>
           )}
           {layout.creditsWithControls && credits}
+          {!layout.scores && <LinkButton href={scoresHref}>{t.overview.place.name}</LinkButton>}
         </div>
+        {layout.scores && (
+          <a
+            className={`${styles.anchored} ${styles.place} ${styles.external}`}
+            style={at(layout, layout.scores)}
+            href={scoresHref}
+          >
+            <span className={styles.name}>{t.overview.place.name}</span>
+            <span className={styles.tagline}>{t.overview.place.tagline}</span>
+          </a>
+        )}
         {[...GAME_IDS, 'old-version' as const, 'tsp' as const].map(place)}
         <div className={`${styles.anchored} ${styles.footer}`} style={at(layout, layout.logo)}>
           <span className={styles.logo}>{t.start.logo}</span>

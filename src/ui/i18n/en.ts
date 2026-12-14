@@ -136,20 +136,30 @@ export const en: ShellTexts = {
     record: 'Record!',
     stars: (n: number) => (n === 1 ? '1 star of 3' : `${n} stars of 3`),
   },
+  /** Kiosk mode: the visit ends, the next visitor starts afresh (tiers, progress, name). */
+  visit: { next: 'Next person' },
+  /** The booth table's label (`?table=1`, staff menu). */
+  table: { label: (name: string) => `Table ${name}` },
+  overview: {
+    title: "Today's leaderboards",
+    /** The place on the start map. */
+    place: { name: 'Leaderboards', tagline: "All of today's lists" },
+    empty: 'Nobody has played yet today. The first leaderboard is waiting!',
+    page: (i: number, n: number) => `Page ${i} of ${n}`,
+  },
   leaderboard: {
     title: "Today's best",
     empty: 'No entries yet today. Be the first!',
-    pickName: 'Sign the list: pick a name',
-    otherNames: 'Other names',
-    page: (page: number, pages: number) => `${page}/${pages}`,
-    again: (name: string) => `Again as ${name}`,
-    lucky: 'Lucky number',
-    luckyNone: 'none',
-    luckyLess: 'Lower lucky number',
-    luckyMore: 'Higher lucky number',
-    skip: 'Continue without signing',
-    rank: (n: number) => `Rank ${n}`,
-    you: 'you',
+    playingAs: 'You are playing as',
+    /** The button that opens today's list while playing, on phones. */
+    show: 'Leaderboard',
+    otherName: 'Other name',
+    recorded: (name: string) => `Entered as ${name}.`,
+    kept: (name: string) => `You did better earlier today: the entry of ${name} stays.`,
+    /** Removing an entry (staff: hold a row for 1.5 s, or Shift+Delete on it). */
+    removeAsk: (name: string) => `Remove “${name}” from the leaderboard?`,
+    remove: 'Remove',
+    cancel: 'Cancel',
   },
   versus: {
     title: 'Humans vs. Machine',
@@ -158,6 +168,8 @@ export const en: ShellTexts = {
     today: 'today',
   },
   attract: {
+    /** Below "Today's leaderboards" on the attract screen. */
+    overview: 'Who did best today?',
     prompt: 'Click, tap or press a key!',
     come: 'Come and play!',
   },
@@ -175,6 +187,13 @@ export const en: ShellTexts = {
     difficultyHint: 'Suggested per game until visitors choose; click again: no suggestion.',
     kiosk: 'Kiosk mode',
     kioskHint: 'After 90 s without input, back to the attract screen; language back to German.',
+    table: 'Table',
+    tableHint:
+      'For two laptops side by side, e.g. “1”: shows “Table 1” above the leaderboards. Empty: no table.',
+    tableInvalid: 'Only letters, digits, spaces, _ and -, at most 12 characters.',
+    scoreboard: 'Second screen',
+    scoreboardHint:
+      '“Today’s leaderboards”, large, in a window of its own: move it to the second monitor with Windows+Shift+Right arrow.',
     data: 'Data',
     resetLeaderboards: 'Clear leaderboards',
     resetVersus: 'Humans vs. Machine to 0 : 0',

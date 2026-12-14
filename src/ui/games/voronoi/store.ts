@@ -74,7 +74,7 @@ export const usePrefs = create<VoronoiPrefs>()(
   ),
 )
 
-// The kiosk timeout hands the booth to the next visitor: start again with the defaults.
+// The next visitor gets the booth (kiosk start and timeout, "Nächste Person"): start again with the defaults.
 useUi.subscribe((s, prev) => {
-  if (s.attract && !prev.attract) usePrefs.getState().reset()
+  if (s.visitor !== prev.visitor) usePrefs.getState().reset()
 })

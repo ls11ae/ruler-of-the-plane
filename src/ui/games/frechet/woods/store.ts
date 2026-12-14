@@ -39,7 +39,7 @@ export const useWoodsProgress = create<WoodsProgress>()(
   ),
 )
 
-// The kiosk timeout hands the booth to the next visitor.
+// The next visitor gets the booth (kiosk start and timeout, "Nächste Person").
 useUi.subscribe((s, prev) => {
-  if (s.attract && !prev.attract) useWoodsProgress.getState().reset()
+  if (s.visitor !== prev.visitor) useWoodsProgress.getState().reset()
 })

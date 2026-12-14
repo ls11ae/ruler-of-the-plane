@@ -21,6 +21,8 @@ export const de = {
     'map2-river-valley': 'Ein Fluss teilt das Land',
     'map3-lake-district': 'Viele Seen, eine Küste',
   } as Record<string, string>,
+  /** A leaderboard's title in the overview (map, castles per player, strength). */
+  boardTitle: (map: string, castles: number, tier: string) => `${map} · ${castles} Burgen · ${tier}`,
   names: { you: 'Du', computer: 'Computer', blue: 'Blau', orange: 'Orange' },
   land: (points: number) => `${points} Land`,
   bonus: (bonus: number, cities: number, mines: number) =>

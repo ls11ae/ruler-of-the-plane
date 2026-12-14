@@ -3,6 +3,9 @@ export const de = {
   title: 'Rasenmähen',
   subtitle: (lawn: number, cutters: number) =>
     `Rasen ${lawn} · ${cutters === 1 ? 'ein Mäher' : 'zwei Mäher'} · nach CG:SHOP 2027`,
+  /** A leaderboard's title in the overview. */
+  boardTitle: (lawn: number, cutters: number) =>
+    `Rasen ${lawn} · ${cutters === 1 ? 'ein Mäher' : 'zwei Mäher'}`,
   lawns: {
     lawn1: 'Vorgarten',
     lawn2: 'Gartenwege',

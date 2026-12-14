@@ -21,6 +21,8 @@ export const en: VoronoiTexts = {
     'map2-river-valley': 'A river splits the land',
     'map3-lake-district': 'Many lakes, one coast',
   },
+  /** A leaderboard's title in the overview (map, castles per player, strength). */
+  boardTitle: (map: string, castles: number, tier: string) => `${map} · ${castles} castles · ${tier}`,
   names: { you: 'You', computer: 'Computer', blue: 'Blue', orange: 'Orange' },
   land: (points: number) => `${points} land`,
   bonus: (bonus: number, cities: number, mines: number) =>

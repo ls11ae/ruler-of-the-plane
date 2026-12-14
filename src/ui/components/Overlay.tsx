@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import { Button } from './Button'
 import styles from './Overlay.module.css'
@@ -11,10 +11,15 @@ interface OverlayProps {
   /** Closing by Escape, the × button or a click on the backdrop; omit for overlays that must be answered. */
   onClose?: () => void
   className?: string
+  /** "alertdialog" for a question that needs an answer, such as removing a leaderboard entry. */
+  role?: 'dialog' | 'alertdialog'
 }
 
+/** The open overlays, the latest last: Escape closes only the latest (one may open over another). */
+const openOverlays: object[] = []
+
 /** A modal paper card over a dimmed screen. The first button (or the card) gets the focus. */
-export function Overlay({ title, children, actions, onClose, className }: OverlayProps) {
+export function Overlay({ title, children, actions, onClose, className, role = 'dialog' }: OverlayProps) {
   const t = useT()
   const titleId = useId()
   const card = useRef<HTMLDivElement>(null)
@@ -25,14 +30,22 @@ export function Overlay({ title, children, actions, onClose, className }: Overla
     first?.focus({ preventScroll: true })
   }, [])
 
+  const [token] = useState(() => ({}))
+  useEffect(() => {
+    openOverlays.push(token)
+    return () => {
+      openOverlays.splice(openOverlays.indexOf(token), 1)
+    }
+  }, [token])
+
   useEffect(() => {
     if (!onClose) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape' && openOverlays.at(-1) === token) onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [onClose, token])
 
   return (
     <div
@@ -43,7 +56,7 @@ export function Overlay({ title, children, actions, onClose, className }: Overla
     >
       <div
         ref={card}
-        role="dialog"
+        role={role}
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}

@@ -30,9 +30,9 @@ export const useTierMemory = create<TierMemory>()(
   ),
 )
 
-// The kiosk timeout hands the booth to the next visitor: forget the tiers played.
+// The next visitor gets the booth (kiosk start and timeout, "Nächste Person"): forget the tiers played.
 useUi.subscribe((s, prev) => {
-  if (s.attract && !prev.attract) useTierMemory.getState().reset()
+  if (s.visitor !== prev.visitor) useTierMemory.getState().reset()
 })
 
 /** The tier a game's tier screen marks: the last one played here, else the staff's default. */

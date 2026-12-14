@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
 import { InkDefs } from './components/InkDefs'
+import { RemoveEntryDialog } from './components/RemoveEntryDialog'
 import { AttractScreen } from './shell/AttractScreen'
+import { useBooth } from './shell/booth'
 import { Credits } from './shell/Credits'
 import { DemoPage } from './shell/DemoPage'
+import { OverviewPage, Scoreboard } from './shell/Overview'
 import { GameRoute } from './shell/GameRoute'
 import { KIOSK_IDLE_MS, useIdle } from './shell/idle'
 import { navigate, useRoute } from './shell/router'
@@ -13,6 +16,7 @@ import { StartMap } from './shell/StartMap'
 import './shell/tiers'
 import { TspFrame } from './shell/TspFrame'
 import { useUi } from './shell/ui'
+import { endVisit } from './shell/visit'
 import { canReloadNow, useUpdate } from './shell/update'
 import './styles/global.css'
 
@@ -32,19 +36,10 @@ function useStaffShortcut() {
 }
 
 /** Kiosk mode: after 90 s without input, back to the map in German, behind the attract screen. */
-function useKiosk() {
-  const kiosk = useSettings((s) => s.kiosk)
+function useKiosk(enabled: boolean) {
+  const kiosk = useSettings((s) => s.kiosk) && enabled
   const attract = useUi((s) => s.attract)
-  useIdle(
-    KIOSK_IDLE_MS,
-    () => {
-      navigate({ name: 'start' })
-      useSettings.getState().setLanguage('de')
-      useUi.getState().closeStaff()
-      useUi.getState().showAttract()
-    },
-    kiosk && !attract,
-  )
+  useIdle(KIOSK_IDLE_MS, () => endVisit({ attract: true }), kiosk && !attract)
 }
 
 /** A new version waits: switch to it as soon as a reload loses nothing (start map, attract screen). */
@@ -57,14 +52,24 @@ function useUpdateWhenIdle(safe: boolean) {
   }, [install, safe])
 }
 
+/** The player's name: drawn at the start if the device has none (kiosk mode draws one per visitor). */
+function usePlayerName(enabled: boolean) {
+  useEffect(() => {
+    if (enabled) useBooth.getState().ensureName()
+  }, [enabled])
+}
+
 export function App() {
   const route = useRoute()
   const language = useSettings((s) => s.language)
   const staffOpen = useUi((s) => s.staffOpen)
   const attract = useUi((s) => s.attract)
+  // `?scoreboard`: a second screen with the day's leaderboards only (no timeout, no names of its own).
+  const scoreboard = useUi((s) => s.scoreboard)
   useStaffShortcut()
-  useKiosk()
-  useUpdateWhenIdle(canReloadNow({ onStartMap: route.name === 'start', attract, staffOpen }))
+  useKiosk(!scoreboard)
+  usePlayerName(!scoreboard)
+  useUpdateWhenIdle(canReloadNow({ onStartMap: route.name === 'start' || scoreboard, attract, staffOpen }))
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -73,6 +78,16 @@ export function App() {
   useEffect(() => {
     if (route.name === 'unknown') navigate({ name: 'start' })
   }, [route.name])
+
+  if (scoreboard) {
+    return (
+      <>
+        <InkDefs />
+        <Scoreboard />
+        <RemoveEntryDialog />
+      </>
+    )
+  }
 
   return (
     <>
@@ -83,11 +98,14 @@ export function App() {
         <TspFrame />
       ) : route.name === 'credits' ? (
         <Credits />
+      ) : route.name === 'scores' ? (
+        <OverviewPage />
       ) : route.name === 'demo' ? (
         <DemoPage />
       ) : (
         <StartMap />
       )}
+      <RemoveEntryDialog />
       {attract && <AttractScreen />}
       {staffOpen && <StaffMenu />}
     </>

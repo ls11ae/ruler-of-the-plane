@@ -138,20 +138,30 @@ export const de = {
     record: 'Rekord!',
     stars: (n: number) => (n === 1 ? '1 Stern von 3' : `${n} Sterne von 3`),
   },
+  /** Kiosk mode: the visit ends, the next visitor starts afresh (tiers, progress, name). */
+  visit: { next: 'Nächste Person' },
+  /** The booth table's label (`?table=1`, staff menu). */
+  table: { label: (name: string) => `Tisch ${name}` },
+  overview: {
+    title: 'Bestenliste des Tages',
+    /** The place on the start map. */
+    place: { name: 'Bestenliste', tagline: 'Alle Listen von heute' },
+    empty: 'Heute hat noch niemand gespielt. Die erste Bestenliste wartet!',
+    page: (i: number, n: number) => `Seite ${i} von ${n}`,
+  },
   leaderboard: {
     title: 'Bestenliste heute',
     empty: 'Heute noch kein Eintrag. Sei die oder der Erste!',
-    pickName: 'Trag dich ein: Wähle einen Namen',
-    otherNames: 'Andere Namen',
-    page: (page: number, pages: number) => `${page}/${pages}`,
-    again: (name: string) => `Wieder als ${name}`,
-    lucky: 'Glückszahl',
-    luckyNone: 'keine',
-    luckyLess: 'Glückszahl kleiner',
-    luckyMore: 'Glückszahl größer',
-    skip: 'Ohne Eintrag weiter',
-    rank: (n: number) => `Platz ${n}`,
-    you: 'du',
+    playingAs: 'Du spielst als',
+    /** The button that opens today's list while playing, on phones. */
+    show: 'Bestenliste',
+    otherName: 'Anderer Name',
+    recorded: (name: string) => `Eingetragen als ${name}.`,
+    kept: (name: string) => `Heute warst du schon besser: Der Eintrag von ${name} bleibt.`,
+    /** Removing an entry (staff: hold a row for 1.5 s, or Shift+Delete on it). */
+    removeAsk: (name: string) => `„${name}“ aus der Bestenliste entfernen?`,
+    remove: 'Entfernen',
+    cancel: 'Abbrechen',
   },
   versus: {
     title: 'Mensch gegen Maschine',
@@ -160,6 +170,8 @@ export const de = {
     today: 'heute',
   },
   attract: {
+    /** Below "Bestenliste des Tages" on the attract screen. */
+    overview: 'Wer war heute am besten?',
     prompt: 'Klick, tipp oder drück eine Taste!',
     come: 'Komm spielen!',
   },
@@ -177,6 +189,13 @@ export const de = {
     difficultyHint: 'Vorschlag je Spiel, bis Besucher selbst wählen; nochmal klicken: kein Vorschlag.',
     kiosk: 'Kiosk-Modus',
     kioskHint: 'Nach 90 s ohne Eingabe zurück zum Startbild; Sprache wieder Deutsch.',
+    table: 'Tisch',
+    tableHint:
+      'Für zwei Laptops nebeneinander, z. B. „1“: zeigt „Tisch 1“ über den Bestenlisten. Leer: kein Tisch.',
+    tableInvalid: 'Nur Buchstaben, Ziffern, Leerzeichen, _ und -, höchstens 12 Zeichen.',
+    scoreboard: 'Zweiter Bildschirm',
+    scoreboardHint:
+      'Die „Bestenliste des Tages“ groß in einem eigenen Fenster: mit Windows-Taste+Umschalt+Pfeil rechts auf den zweiten Bildschirm schieben.',
     data: 'Daten',
     resetLeaderboards: 'Bestenlisten löschen',
     resetVersus: 'Mensch gegen Maschine auf 0 : 0',
