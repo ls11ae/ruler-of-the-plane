@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { TIERS } from '../../core/tiers'
 import { Button } from '../components/Button'
 import { Overlay } from '../components/Overlay'
-import { GAME_IDS, isImplemented } from '../games/registry'
+import { GAME_IDS, isImplemented, tiersOf } from '../games/registry'
 import { useT } from '../i18n'
 import { useBooth } from './booth'
 import { KeyTest } from './KeyTest'
@@ -248,7 +247,7 @@ export function StaffMenu() {
               >
                 <span>{t.places[id].name}</span>
                 <div className={styles.group}>
-                  {TIERS.map((tier) => {
+                  {tiersOf(id).map((tier) => {
                     const on = settings.tierDefaults[id] === tier
                     return (
                       <Button

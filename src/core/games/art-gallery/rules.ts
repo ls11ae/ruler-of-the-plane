@@ -1,4 +1,4 @@
-import type { Tier } from '../../tiers'
+import type { ThreeTier } from '../../tiers'
 
 /**
  * Rules of "Licht ins Verlies": a torch on the floor lights its visibility polygon; the level is won as
@@ -56,7 +56,7 @@ export const ALL_LEVELS: readonly LevelName[] = [...MAIN_LEVELS, ...EXPERT_LEVEL
  * The tiers: the main set split by its order, the dungeons for two or three torches as "Leicht", the
  * others (four to eight torches, mostly with pillars) as "Mittel"; the expert set is "Schwer".
  */
-export const TIER_LEVELS: Record<Tier, readonly LevelName[]> = {
+export const TIER_LEVELS: Record<ThreeTier, readonly LevelName[]> = {
   easy: MAIN_LEVELS.slice(0, 4),
   medium: MAIN_LEVELS.slice(4),
   hard: EXPERT_LEVELS,

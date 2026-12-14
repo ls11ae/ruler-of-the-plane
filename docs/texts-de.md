@@ -134,6 +134,7 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 
 - `tiers.names.easy`: Leicht
 - `tiers.names.medium`: Mittel
+- `tiers.names.tricky`: Knifflig
 - `tiers.names.hard`: Schwer
 - `tiers.choose`: Wie schwer?
 - `tiers.rules`: So geht's

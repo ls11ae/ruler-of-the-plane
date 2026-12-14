@@ -2,7 +2,7 @@ import { Delaunay } from 'd3-delaunay'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AiLevel } from '../../../core/games/voronoi/ai'
 import { AI_OF_TIER, tierOfAi } from '../../../core/games/voronoi/tiers'
-import { nextTier } from '../../../core/tiers'
+import { nextTier, THREE_TIERS } from '../../../core/tiers'
 import { landAreaIn, LAND_POINTS, type GameMap } from '../../../core/games/voronoi/map'
 import { hasRoom, makeRaster } from '../../../core/games/voronoi/raster'
 import {
@@ -430,7 +430,7 @@ function TheoryLayerFor({
 function nextGame(setup: Setup, level: AiLevel): { setup: Setup; newTier: boolean } | null {
   const i = MAPS.indexOf(setup.map)
   if (i + 1 < MAPS.length) return { setup: { ...setup, map: MAPS[i + 1]!, aiLevel: level }, newTier: false }
-  const tier = nextTier(tierOfAi(level))
+  const tier = nextTier(tierOfAi(level), THREE_TIERS)
   return tier ? { setup: { ...setup, map: MAPS[0], aiLevel: AI_OF_TIER[tier] }, newTier: true } : null
 }
 

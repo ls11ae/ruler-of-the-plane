@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import type { BoardSpec } from '../../core/leaderboard'
+import { THREE_TIERS, type Tier } from '../../core/tiers'
 import type { Language } from '../i18n'
 
 /** The games on the start map, in map order. Each lives in `src/ui/games/<id>/` and `src/core/games/<id>/`. */
@@ -9,6 +10,21 @@ export type GameId = (typeof GAME_IDS)[number]
 export function isGameId(id: string): id is GameId {
   return (GAME_IDS as readonly string[]).includes(id)
 }
+
+/**
+ * Each game's difficulty tiers, in order: "Leicht", "Mittel", "Schwer", and in a game with four sets of
+ * levels also "Knifflig" before "Schwer". The tier screen, the level picker and the staff's "Schwierigkeit
+ * beim Start" show these (here, so the shell knows them without loading the game).
+ */
+export const GAME_TIERS = {
+  'art-gallery': THREE_TIERS,
+  voronoi: THREE_TIERS,
+  frechet: THREE_TIERS,
+  'lawn-mowing': THREE_TIERS,
+  roads: THREE_TIERS,
+} as const satisfies Record<GameId, readonly Tier[]>
+
+export const tiersOf = (id: GameId): readonly Tier[] => GAME_TIERS[id]
 
 /**
  * A game is a folder `src/ui/games/<id>/` whose `index.tsx` default-exports the game screen. Games are

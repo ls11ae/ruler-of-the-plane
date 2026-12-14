@@ -1,4 +1,4 @@
-import type { Tier } from '../../tiers'
+import type { ThreeTier } from '../../tiers'
 
 /** The booth lawns in the order of the game (ids below `public/levels/`). */
 export const LAWNS = [
@@ -16,7 +16,7 @@ export type LawnId = (typeof LAWNS)[number]
  * worse than the best tour both alone and with two mowers (at least 13.5 % above it; see
  * `levels/lawn-mowing/README.md`).
  */
-export const TIER_LAWNS: Record<Tier, readonly LawnId[]> = {
+export const TIER_LAWNS: Record<ThreeTier, readonly LawnId[]> = {
   easy: ['lawn-mowing/lawn1'],
   medium: ['lawn-mowing/lawn2', 'lawn-mowing/lawn4'],
   hard: ['lawn-mowing/lawn3', 'lawn-mowing/lawn5'],

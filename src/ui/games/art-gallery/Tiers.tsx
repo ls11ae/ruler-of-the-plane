@@ -1,5 +1,5 @@
 import { MAIN_LEVELS, TIER_LEVELS } from '../../../core/games/art-gallery/rules'
-import { firstOpen, tierPosition, TIERS, tierStars } from '../../../core/tiers'
+import { firstOpen, tierPosition, THREE_TIERS, tierStars } from '../../../core/tiers'
 import { TierScreen } from '../../components/TierScreen'
 import { useT } from '../../i18n'
 import { useSuggestedTier } from '../../shell/tiers'
@@ -28,7 +28,7 @@ export function ArtGalleryTiers({ t, onStart }: { t: ArtGalleryTexts; onStart: (
     <TierScreen
       title={t.title}
       rules={{ lines: t.tierRules, animation: <HowToAnimation doneLabel={t.howToAnimation} /> }}
-      choices={TIERS.map((tier) => ({
+      choices={THREE_TIERS.map((tier) => ({
         tier,
         name: tier === 'hard' ? t.picker.expert : undefined,
         teaser: t.tierTeasers[tier],

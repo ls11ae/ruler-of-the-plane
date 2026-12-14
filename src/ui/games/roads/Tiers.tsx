@@ -1,5 +1,5 @@
 import { LEVEL_IDS, SET_OF_TIER, setOf, TIER_LEVELS } from '../../../core/games/roads/levels'
-import { firstOpen, TIERS, tierStars } from '../../../core/tiers'
+import { firstOpen, THREE_TIERS, tierStars } from '../../../core/tiers'
 import { TierScreen } from '../../components/TierScreen'
 import { useSuggestedTier } from '../../shell/tiers'
 import { HowToAnimation } from './HowToAnimation'
@@ -26,7 +26,7 @@ export function RoadsTiers({ t, onStart }: { t: RoadsTexts; onStart: () => void 
     <TierScreen
       title={t.title}
       rules={{ lines: t.howTo, animation: <HowToAnimation label={t.howToAnimation} done={t.optimal} /> }}
-      choices={TIERS.map((tier) => ({
+      choices={THREE_TIERS.map((tier) => ({
         tier,
         name: t.sets[SET_OF_TIER[tier]],
         teaser: t.tierTeasers[tier],

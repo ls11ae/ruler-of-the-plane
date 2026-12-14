@@ -120,7 +120,7 @@ export const en: ShellTexts = {
     mower2: 'Mower 2',
   },
   tiers: {
-    names: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
+    names: { easy: 'Easy', medium: 'Medium', tricky: 'Tricky', hard: 'Hard' },
     choose: 'How hard?',
     rules: 'How to play',
     resume: 'Continue',

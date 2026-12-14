@@ -1,6 +1,6 @@
 import type { ArtGalleryLevel } from '../../../core/levels/schema'
 import { levelId, TIER_LEVELS, type LevelName } from '../../../core/games/art-gallery/rules'
-import { TIERS } from '../../../core/tiers'
+import { THREE_TIERS } from '../../../core/tiers'
 import { Overlay } from '../../components/Overlay'
 import { Stars } from '../../components/Stars'
 import { useT } from '../../i18n'
@@ -67,7 +67,7 @@ export function LevelPicker({
   return (
     <Overlay title={t.picker.title} onClose={onClose}>
       <div className={styles.picker}>
-        {TIERS.map((tier) => (
+        {THREE_TIERS.map((tier) => (
           <section key={tier} aria-label={shell.tiers.names[tier]}>
             <h3>
               {shell.tiers.names[tier]}

@@ -115,10 +115,19 @@
   font-size: 1.7rem;
 }
 
+/* One column per tier: three, or four in "Straßenbau". */
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--tiers, 3), minmax(0, 1fr));
   gap: 16px;
+}
+
+.four {
+  gap: 14px;
+}
+
+.four .card {
+  padding: 12px 14px 10px;
 }
 
 .card {

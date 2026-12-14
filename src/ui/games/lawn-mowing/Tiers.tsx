@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { TIER_LAWNS, type LawnId } from '../../../core/games/lawn-mowing/rules'
-import { firstOpen, TIERS, tierStars } from '../../../core/tiers'
+import { firstOpen, THREE_TIERS, tierStars } from '../../../core/tiers'
 import { Button } from '../../components/Button'
 import type { KeyHint } from '../../components/HowToOverlay'
 import { TierScreen } from '../../components/TierScreen'
@@ -54,7 +54,7 @@ export function LawnTiers({
           </div>
         )
       }
-      choices={TIERS.map((tier) => ({
+      choices={THREE_TIERS.map((tier) => ({
         tier,
         name: TIER_LAWNS[tier].map((lawn) => nameOf(t, lawn)).join(' · '),
         teaser: t.tierTeasers[tier],

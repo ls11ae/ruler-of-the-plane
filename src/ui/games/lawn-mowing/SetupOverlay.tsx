@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { makeLawn } from '../../../core/games/lawn-mowing/mowing'
 import { LAWNS, TIER_LAWNS, type LawnId } from '../../../core/games/lawn-mowing/rules'
-import { TIERS } from '../../../core/tiers'
+import { THREE_TIERS } from '../../../core/tiers'
 import type { LawnMowingLevel } from '../../../core/levels/schema'
 import { Button } from '../../components/Button'
 import { Overlay } from '../../components/Overlay'
@@ -103,7 +103,7 @@ export function SetupOverlay({
         <section>
           <h3>{t.setup.lawn}</h3>
           <div className={styles.lawnTiers}>
-            {TIERS.map((tier) => (
+            {THREE_TIERS.map((tier) => (
               <section key={tier} aria-label={shell.tiers.names[tier]}>
                 <h4>{shell.tiers.names[tier]}</h4>
                 <div className={styles.lawns}>

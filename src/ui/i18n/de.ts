@@ -122,7 +122,7 @@ export const de = {
     mower2: 'Mäher 2',
   },
   tiers: {
-    names: { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer' },
+    names: { easy: 'Leicht', medium: 'Mittel', tricky: 'Knifflig', hard: 'Schwer' },
     choose: 'Wie schwer?',
     rules: "So geht's",
     resume: 'Weiterspielen',

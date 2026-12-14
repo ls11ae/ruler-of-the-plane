@@ -1,6 +1,6 @@
 import type { AiLevel } from '../../../core/games/voronoi/ai'
 import { AI_OF_TIER, tierOfAi } from '../../../core/games/voronoi/tiers'
-import { firstOpen, TIERS } from '../../../core/tiers'
+import { firstOpen, THREE_TIERS } from '../../../core/tiers'
 import { Button } from '../../components/Button'
 import { TierScreen } from '../../components/TierScreen'
 import { useT } from '../../i18n'
@@ -40,7 +40,7 @@ export function VoronoiTiers({
     <TierScreen
       title={t.title}
       rules={{ lines: t.tierRules, animation: <HowToAnimation label={t.howToAnimation} /> }}
-      choices={TIERS.map((tier) => ({
+      choices={THREE_TIERS.map((tier) => ({
         tier,
         teaser: t.tierTeasers[tier],
         stars: { got: won(AI_OF_TIER[tier]), max: MAPS.length },

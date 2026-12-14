@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { tierOfWalk, walkById, WALKS_BY_TIER, type WalkLevel } from '../../../core/games/frechet/levels'
 import { woodsById } from '../../../core/games/frechet/woods/levels'
 import { tierOfWoods, WOODS_BY_TIER } from '../../../core/games/frechet/woods/shapes'
-import { firstOpen, TIERS, tierStars, type Tier } from '../../../core/tiers'
+import { firstOpen, THREE_TIERS, tierStars, type Tier } from '../../../core/tiers'
 import { NextLabel } from '../../components/nextLabel'
 import { TierScreen } from '../../components/TierScreen'
 import { useLocalized, useT } from '../../i18n'
@@ -72,7 +72,7 @@ function FrechetTiers({
               { codes: ['KeyL'], label: t.howToKeys.dog },
             ],
       }}
-      choices={TIERS.map((tier) => ({
+      choices={THREE_TIERS.map((tier) => ({
         tier,
         teaser: x.teasers[tier],
         stars: tierStars(

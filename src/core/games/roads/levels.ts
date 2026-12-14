@@ -1,7 +1,7 @@
 import type { Bounds, Vec2 } from '../../geometry/types'
 import type { KingsTaxesLevel, RoadsBichromaticLevel, RoadsSteinerLevel } from '../../levels/schema'
 import { mulberry32 } from '../../random'
-import type { Tier } from '../../tiers'
+import type { ThreeTier as Tier } from '../../tiers'
 
 /**
  * Levels of "Straßenbau", in three sets and then random villages. "Ohne Kreuzungen" (minimum spanning

@@ -5,7 +5,7 @@ import {
   TIER_LEVELS,
   type LevelName,
 } from '../../../core/games/art-gallery/rules'
-import { TIERS } from '../../../core/tiers'
+import { THREE_TIERS } from '../../../core/tiers'
 import { de as shellDe } from '../../i18n/de'
 import { en as shellEn } from '../../i18n/en'
 import type { Language } from '../../i18n'
@@ -26,7 +26,7 @@ export const boardOf = (name: LevelName) => levelId(name)
 
 export function describeBoard(key: string, language: Language): BoardInfo | null {
   const t = texts[language]
-  for (const tier of TIERS) {
+  for (const tier of THREE_TIERS) {
     const i = TIER_LEVELS[tier].findIndex((name) => boardOf(name) === key)
     if (i < 0) continue
     return {
