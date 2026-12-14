@@ -160,6 +160,7 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 - `leaderboard.title`: Bestenliste heute
 - `leaderboard.empty`: Heute noch kein Eintrag. Sei die oder der Erste!
 - `leaderboard.playingAs`: Du spielst als
+- `leaderboard.show`: Bestenliste
 - `leaderboard.otherName`: Anderer Name
 - `leaderboard.recorded(name)`:
   - name = „Kluge Eule“: Eingetragen als Kluge Eule.
@@ -391,6 +392,8 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 - `subtitleOver(computer)`:
   - computer = „Mittel“: Du gegen den Computer (Mittel) · Spiel vorbei
   - computer = null: Zwei Spieler · Spiel vorbei
+- `boardTitle(map, castles, tier)`:
+  - map = „Insel“, castles = 3, tier = „Mittel“: Insel · 3 Burgen · Mittel
 - `land(points)`:
   - points = 34: 34 Land
 - `bonus(bonus, cities, mines)`:
@@ -838,6 +841,9 @@ workflow artifact "texte-screenshots" (GitHub → Actions → "Texts" → the la
 - `subtitle(lawn, cutters)`:
   - lawn = 3, cutters = 2: Rasen 3 · zwei Mäher · nach CG:SHOP 2027
   - lawn = 3, cutters = 1: Rasen 3 · ein Mäher · nach CG:SHOP 2027
+- `boardTitle(lawn, cutters)`:
+  - lawn = 3, cutters = 2: Rasen 3 · zwei Mäher
+  - lawn = 3, cutters = 1: Rasen 3 · ein Mäher
 - `lawnCard(n)`:
   - n = 3: Rasen 3
 - `cells(n)`:

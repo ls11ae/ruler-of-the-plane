@@ -1464,3 +1464,24 @@ menu and the key test. The code is a re-implementation (no files copied).
   cannot come back (tsp-boards writes its copy from memory and has this bug); a `storage` event from the
   other window rehydrates too. `rotp-booth` version 2 migrates version 1, keeping today's entries and the
   name. Alternatives: BroadcastChannel (local storage already carries the data and its event).
+- **2026-12-14 (agreed by Kevin 2026-12-14) The list while playing.** Every game shows today's list of the
+  level (or setup) being played: the name line "Du spielst als Kluge Eule 7 · Anderer Name" and the best
+  ten, live (the booth store follows the other window's storage events). On landscape screens it is a
+  column of 250 px (210 px below 1100 px width) at the right of the board, in every game the last part of
+  the main row (`PlayScores` in `src/ui/components/PlayScores.tsx`); the boards are limited by the height
+  at 1280 × 800 and 1366 × 768, so they keep their size or lose little ("Erobere das Land", "Gassi gehen"
+  with its following camera), and nothing scrolls. While the theory panel is open (also at the right) the
+  list steps aside. On portrait screens (phones) a bar below the board shows the name and a button
+  "Bestenliste" that opens the list in a dialog. Setups without a list (two players, own paths, random
+  villages, "Schätz die Leine") show none. Alternatives: the list below the board on laptops (the boards
+  are height-limited, so it would shrink them); a button in the header on phones (the header's button row
+  is full in "Licht ins Verlies").
+- **2026-12-14 Board titles per game** (for the overview). Each game's `boards.ts` names its lists
+  (`describeBoard(key, language)`: title, ranking, score format), discovered through the game registry
+  like the games and demos, and the game uses the same module for its board keys, so a list shown while
+  playing, recorded and titled cannot disagree. Titles as the game names the level: "Verlies 4 · Mittel"
+  (the picker numbers the dungeons per tier), "Insel · 10 Burgen · Schwer", "Am Teich", "Im Wald ·
+  Laternenpfahl", "Rasen 3 · zwei Mäher", "Von Ort zu Ort 1", "Kreuzungen 2", "Zwei Sorten 4" (the set's
+  name, also for the first set, whose subtitle says "Karte 1 von 8"). A key a game no longer has (an
+  orphaned map) has no title and is left out of the overview. A new set (e.g. "Umwege") adds its ids to
+  `SETS` and its name to the texts; nothing else.

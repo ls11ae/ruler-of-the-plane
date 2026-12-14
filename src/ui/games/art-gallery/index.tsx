@@ -7,7 +7,6 @@ import {
   leaderboardScore,
   levelId,
   MAX_TORCHES,
-  splitScore,
   starsFor,
   TIER_LEVELS,
   type LevelName,
@@ -19,13 +18,15 @@ import { Board } from '../../components/Board'
 import { Button } from '../../components/Button'
 import { GameHeader } from '../../components/GameHeader'
 import { HowToOverlay } from '../../components/HowToOverlay'
+import { PlayScores } from '../../components/PlayScores'
 import { NextLabel } from '../../components/nextLabel'
 import { ProgressBar } from '../../components/ProgressBar'
 import { ResultScreen } from '../../components/ResultScreen'
-import { useLocalized, useT } from '../../i18n'
+import { useLanguage, useLocalized, useT } from '../../i18n'
 import { useLevel } from '../../levels'
 import { useTierMemory } from '../../shell/tiers'
 import styles from './ArtGallery.module.css'
+import { boardOf, describeBoard, formatTime } from './boards'
 import { DarkHint, DungeonFloor, DungeonWalls, LightLayer } from './DungeonArt'
 import { FiskAnimation, SweepAnimation } from './Explanation'
 import { HowToAnimation } from './HowToAnimation'
@@ -42,9 +43,6 @@ import { useMedia } from './useMedia'
 
 /** Delay between the last torch lighting everything and the result screen, to see the lit dungeon. */
 const RESULT_DELAY_MS = 900
-
-const formatTime = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')} min`
 
 function TorchDots({ count, k, t }: { count: number; k: number; t: ArtGalleryTexts }) {
   const slots = Math.max(count, k)
@@ -76,6 +74,10 @@ interface Result {
 
 function LevelScreen({ level, name, t }: { level: ArtGalleryLevel; name: LevelName; t: ArtGalleryTexts }) {
   const shell = useT()
+  const language = useLanguage()
+  // Today's list of this dungeon, shown while playing and filled by the result.
+  const board = boardOf(name)
+  const list = describeBoard(board, language)!
   const progress = useProgress()
   const lighting = useMemo(() => makeLighting(level), [level])
   const [torches, setTorches] = useState<PlacedTorch[]>([])
@@ -266,6 +268,7 @@ function LevelScreen({ level, name, t }: { level: ArtGalleryLevel; name: LevelNa
             onClose={() => setTheory(false)}
           />
         )}
+        {!theory && <PlayScores board={board} spec={list.spec} format={list.format} />}
       </main>
       <footer className={styles.footer}>{touch ? t.hintTouch : t.hintMouse}</footer>
       {overlay === 'howto' && (
@@ -318,13 +321,10 @@ function LevelScreen({ level, name, t }: { level: ArtGalleryLevel; name: LevelNa
             setTheory(true)
           }}
           leaderboard={{
-            board: levelId(name),
-            spec: { higherIsBetter: false },
+            board,
+            spec: list.spec,
             score: leaderboardScore(result.torches, result.seconds),
-            format: (score) => {
-              const s = splitScore(score)
-              return t.score(s.torches, formatTime(s.seconds))
-            },
+            format: list.format,
           }}
           onAgain={restart}
           onNext={next ? () => progress.setLevel(next) : undefined}

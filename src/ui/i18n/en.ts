@@ -140,6 +140,8 @@ export const en: ShellTexts = {
     title: "Today's best",
     empty: 'No entries yet today. Be the first!',
     playingAs: 'You are playing as',
+    /** The button that opens today's list while playing, on phones. */
+    show: 'Leaderboard',
     otherName: 'Other name',
     recorded: (name: string) => `Entered as ${name}.`,
     kept: (name: string) => `You did better earlier today: the entry of ${name} stays.`,

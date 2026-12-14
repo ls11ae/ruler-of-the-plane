@@ -11,13 +11,15 @@ import { Board } from '../../components/Board'
 import { useBoard } from '../../components/boardContext'
 import { Button } from '../../components/Button'
 import { GameHeader } from '../../components/GameHeader'
+import { PlayScores } from '../../components/PlayScores'
 import { HowToOverlay, type KeyHint } from '../../components/HowToOverlay'
 import { NextLabel } from '../../components/nextLabel'
 import { ProgressBar } from '../../components/ProgressBar'
 import { ResultScreen } from '../../components/ResultScreen'
-import { useLocalized, useT } from '../../i18n'
+import { useLanguage, useLocalized, useT } from '../../i18n'
 import { useLevel } from '../../levels'
 import { useTierMemory } from '../../shell/tiers'
+import { boardOf, describeBoard } from './boards'
 import { toLawn, UNDO_KEYS, useCutterControls, type PadHold, type ScreenDirection } from './controls'
 import { CutterTokens, Tours, type CutterView } from './Cutters'
 import { DPad } from './DPad'
@@ -77,6 +79,10 @@ function Round({
   const phone = useMedia('(pointer: coarse)')
   const narrow = useMedia('(max-width: 720px)')
   const k = setup.cutters
+  // Today's list of this lawn with this many mowers.
+  const language = useLanguage()
+  const board = boardOf(level.id as LawnId, k)
+  const list = describeBoard(board, language)
   const lawn = useMemo(() => makeLawn(level.outer, level.holes, level.cutter, level.cutterCenter), [level])
   const variant = level.variants.find((v) => v.cutters === k)
   const solution = variant?.solution
@@ -267,6 +273,7 @@ function Round({
             onClose={() => setTheory(false)}
           />
         )}
+        {!theory && list && <PlayScores board={board} spec={list.spec} format={list.format} />}
       </main>
       {phone ? (
         <footer className={`${styles.panels} ${styles.phone}`}>
@@ -342,12 +349,7 @@ function Round({
             setOverlay(null)
             setTheory(true)
           }}
-          leaderboard={{
-            board: `${level.id}/${k}`,
-            spec: { higherIsBetter: false },
-            score: longest,
-            format: t.result.score,
-          }}
+          leaderboard={list ? { board, spec: list.spec, score: longest, format: list.format } : undefined}
           onAgain={onNew}
           onNext={onNext}
           onClose={() => setOverlay(null)}

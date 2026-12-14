@@ -142,6 +142,8 @@ export const de = {
     title: 'Bestenliste heute',
     empty: 'Heute noch kein Eintrag. Sei die oder der Erste!',
     playingAs: 'Du spielst als',
+    /** The button that opens today's list while playing, on phones. */
+    show: 'Bestenliste',
     otherName: 'Anderer Name',
     recorded: (name: string) => `Eingetragen als ${name}.`,
     kept: (name: string) => `Heute warst du schon besser: Der Eintrag von ${name} bleibt.`,

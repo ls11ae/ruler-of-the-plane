@@ -16,12 +16,14 @@ import {
 import { Button } from '../../components/Button'
 import { GameHeader } from '../../components/GameHeader'
 import { HowToOverlay } from '../../components/HowToOverlay'
+import { PlayScores } from '../../components/PlayScores'
 import { Overlay } from '../../components/Overlay'
 import { ProgressBar } from '../../components/ProgressBar'
 import { ResultScreen } from '../../components/ResultScreen'
-import { useT } from '../../i18n'
+import { useLanguage, useT } from '../../i18n'
 import { useAnimationFrame, useHeldKeys, useKeyCapture } from '../../input/hooks'
 import { keyboard } from '../../input/keyboard'
+import { describeBoard, parkBoard } from './boards'
 import { ExplanationDiagram } from './Explanation'
 import styles from './Frechet.module.css'
 import { FollowCamera } from './FollowCamera'
@@ -79,6 +81,10 @@ export function WalkScreen({
 }: WalkScreenProps) {
   const shell = useT()
   const progress = useProgress()
+  // Today's list of this walk (not for own paths); "Kürzere Leine" plays for the same list.
+  const language = useLanguage()
+  const board = index === null ? null : parkBoard(level.id as WalkId)
+  const list = board ? describeBoard(board, language) : null
   // "Kürzere Leine": the same walk again with a shorter leash.
   const [challenge, setChallenge] = useState<number | null>(null)
   const course = useMemo(
@@ -281,6 +287,7 @@ export function WalkScreen({
             onSandbox={onSandbox}
           />
         )}
+        {!theory && board && list && <PlayScores board={board} spec={list.spec} format={list.format} />}
       </main>
       <HoldControls
         t={t}
@@ -355,14 +362,9 @@ export function WalkScreen({
             setTheory(true)
           }}
           leaderboard={
-            index === null
-              ? undefined
-              : {
-                  board: `frechet/${course.level.id}`,
-                  spec: { higherIsBetter: false },
-                  score: leaderboardScore(state.longest),
-                  format: t.score,
-                }
+            board && list
+              ? { board, spec: list.spec, score: leaderboardScore(state.longest), format: list.format }
+              : undefined
           }
           onAgain={restart}
           onNext={onNext}

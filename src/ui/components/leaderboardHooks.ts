@@ -7,3 +7,9 @@ export function useNameLabel(): (player: PlayerName) => string {
   return ({ name, number }) =>
     `${name in t.nicknames ? t.nicknames[name as keyof typeof t.nicknames] : name}${number === undefined ? '' : ` ${number}`}`
 }
+
+/** "Bestenliste heute" (with the table label once one is set). */
+export function useListTitle(): string {
+  const t = useT()
+  return t.leaderboard.title
+}

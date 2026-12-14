@@ -19,10 +19,11 @@ import {
 import { Button } from '../../../components/Button'
 import { GameHeader } from '../../../components/GameHeader'
 import { HowToOverlay } from '../../../components/HowToOverlay'
+import { PlayScores } from '../../../components/PlayScores'
 import { Overlay } from '../../../components/Overlay'
 import { ProgressBar } from '../../../components/ProgressBar'
 import { ResultScreen } from '../../../components/ResultScreen'
-import { useT } from '../../../i18n'
+import { useLanguage, useT } from '../../../i18n'
 import { useAnimationFrame, useHeldKeys, useKeyCapture } from '../../../input/hooks'
 import { keyboard } from '../../../input/keyboard'
 import styles from '../Frechet.module.css'
@@ -30,6 +31,7 @@ import { FollowCamera } from '../FollowCamera'
 import { strainOf, towards } from '../leashShape'
 import { KEYS, type Walker } from '../helpers'
 import { HoldControls } from '../HoldControls'
+import { describeBoard, woodsBoard } from '../boards'
 import type { FrechetTexts } from '../i18n.de'
 import { Paths, Walkers } from '../ParkArt'
 import { useMedia } from '../useMedia'
@@ -66,6 +68,10 @@ interface WoodsScreenProps {
 export function WoodsScreen({ walk, index, count, tier = 'easy', t, w, onPicker, onNext }: WoodsScreenProps) {
   const shell = useT()
   const progress = useWoodsProgress()
+  // Today's list of this walk.
+  const language = useLanguage()
+  const board = woodsBoard(walk.id)
+  const list = describeBoard(board, language)!
   // On a walk with a free start leash, the course depends on how the leash is wound at the gate.
   const [course, setCourse] = useState(() => makeWoodsCourse(walk))
   const [state, setState] = useState<WoodsState>(() => woodsStart(course))
@@ -317,6 +323,7 @@ export function WoodsScreen({ walk, index, count, tier = 'easy', t, w, onPicker,
             }}
           />
         )}
+        {!theory && <PlayScores board={board} spec={list.spec} format={list.format} />}
       </main>
       <HoldControls
         t={t}
@@ -405,10 +412,10 @@ export function WoodsScreen({ walk, index, count, tier = 'easy', t, w, onPicker,
             setTheory(true)
           }}
           leaderboard={{
-            board: `frechet/woods-${walk.id}`,
-            spec: { higherIsBetter: false },
+            board,
+            spec: list.spec,
             score: leaderboardScore(state.longest),
-            format: t.score,
+            format: list.format,
           }}
           onAgain={restart}
           onNext={onNext}

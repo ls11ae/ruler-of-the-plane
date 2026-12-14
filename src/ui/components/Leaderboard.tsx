@@ -12,7 +12,7 @@ import { useBooth, useTodaysEntries } from '../shell/booth'
 import { Button } from './Button'
 import styles from './Leaderboard.module.css'
 import type { LeaderboardSubmission } from './ResultScreen'
-import { useNameLabel } from './useNameLabel'
+import { useListTitle, useNameLabel } from './leaderboardHooks'
 
 /** "Du spielst als Kluge Eule 7 · Anderer Name": the current name, and a new one at any time. */
 export function PlayerNameLine() {
@@ -91,6 +91,7 @@ export function ScoreList({
  */
 export function LeaderboardPanel({ submission }: { submission: LeaderboardSubmission }) {
   const t = useT()
+  const title = useListTitle()
   const label = useNameLabel()
   const { board, spec, score, format } = submission
   const record = useBooth((s) => s.record)
@@ -105,7 +106,7 @@ export function LeaderboardPanel({ submission }: { submission: LeaderboardSubmis
   const mine = result?.mine ?? null
   return (
     <section className={styles.panel}>
-      <h3>{t.leaderboard.title}</h3>
+      <h3>{title}</h3>
       {result && mine && (
         <p className={styles.note} data-testid="recorded">
           {/* An equal score (also the same result shown again) is the entry itself. */}

@@ -20,6 +20,11 @@
   gap: 4px 10px;
 }
 
+.nameLine strong,
+.playBar strong {
+  white-space: nowrap;
+}
+
 .list {
   margin: 0;
   padding: 0;
@@ -69,5 +74,56 @@
 @container (max-width: 560px) {
   .list {
     columns: 1;
+  }
+}
+
+/* The list while playing: a column at the right of the board. */
+.play {
+  width: 250px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  padding: 10px 12px 12px;
+  border-left: 3px solid var(--ink);
+  background: var(--paper);
+  container-type: inline-size;
+}
+
+.play h2 {
+  font-size: 1.25rem;
+}
+
+.play .list li {
+  padding: 1px 4px;
+  gap: 0 8px;
+}
+
+/* Narrow lists: the score goes below the name when both do not fit. */
+.list li {
+  flex-wrap: wrap;
+}
+
+.score {
+  margin-left: auto;
+}
+
+/* Portrait screens: the name and a button below the board. */
+.playBar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 6px 12px;
+  border-top: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+@media (max-width: 1100px) {
+  .play {
+    width: 210px;
   }
 }
